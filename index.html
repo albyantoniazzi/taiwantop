@@ -18,6 +18,8 @@
   <!-- Fonts: VT323 (Teletext Display), Roboto Mono (Body Copy) & Material Symbols Outlined -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://live.staticflickr.com" crossorigin />
+  <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=VT323&display=swap"
     rel="stylesheet"
@@ -421,6 +423,8 @@
       border: 2px solid var(--tt-border-subtle);
       overflow: hidden;
       cursor: pointer;
+      content-visibility: auto;
+      contain-intrinsic-size: 280px 280px;
       transition: border-color 100ms steps(2), transform 100ms steps(2);
     }
 
@@ -978,12 +982,13 @@
       <!-- Modal Content -->
       <div id="modal-scroll-body" class="block md:grid md:grid-cols-[3fr_2fr] md:items-stretch">
         <!-- Photo Showcase (Always 1:1 square) -->
-        <div class="relative w-full aspect-square bg-black flex items-center justify-center overflow-hidden shrink-0 border-b-2 md:border-b-0 md:border-r-2" style="border-color: var(--tt-border-subtle);">
+        <div id="modal-image-frame" class="relative w-full aspect-square bg-black flex items-center justify-center overflow-hidden shrink-0 border-b-2 md:border-b-0 md:border-r-2" style="border-color: var(--tt-border-subtle);">
           <img
             id="modal-image"
             src=""
             alt=""
-            class="w-full h-full object-cover"
+            decoding="async"
+            class="w-full h-full object-cover transition-opacity duration-150"
           />
         </div>
 
@@ -1141,6 +1146,7 @@
         modalShareIcon: document.getElementById('modal-share-icon'),
         modalShareLabel: document.getElementById('modal-share-label'),
         modalCloseBtn: document.getElementById('modal-close-btn'),
+        modalImageFrame: document.getElementById('modal-image-frame'),
         modalImage: document.getElementById('modal-image'),
         modalCityBtn: document.getElementById('modal-city-btn'),
         modalCityText: document.getElementById('modal-city-text'),
@@ -1294,6 +1300,68 @@
         return false;
       }
 
+      /* ----------------------------------------------------------------------
+         IN-MEMORY IMAGE CACHE & PRELOADER
+         ---------------------------------------------------------------------- */
+      const decodedImageUrls = new Set();
+      const inFlightImageLoads = new Map();
+      let activeModalLoadToken = 0;
+
+      function preloadImageCandidate(url) {
+        if (!url) return Promise.reject(new Error('Empty URL'));
+        if (decodedImageUrls.has(url)) return Promise.resolve(url);
+        if (inFlightImageLoads.has(url)) return inFlightImageLoads.get(url);
+
+        const promise = new Promise((resolve, reject) => {
+          const probe = new Image();
+          probe.decoding = 'async';
+          probe.referrerPolicy = /staticflickr\.com/i.test(url)
+            ? 'no-referrer'
+            : 'strict-origin-when-cross-origin';
+
+          probe.onload = () => {
+            const finish = () => {
+              decodedImageUrls.add(url);
+              inFlightImageLoads.delete(url);
+              resolve(url);
+            };
+            if (typeof probe.decode === 'function') {
+              probe.decode().then(finish).catch(finish);
+            } else {
+              finish();
+            }
+          };
+
+          probe.onerror = () => {
+            inFlightImageLoads.delete(url);
+            reject(new Error('Failed to load image'));
+          };
+
+          probe.src = url;
+        });
+
+        inFlightImageLoads.set(url, promise);
+        return promise;
+      }
+
+      async function resolveBestCandidateUrl(candidates) {
+        for (const candidate of candidates) {
+          if (!candidate) continue;
+          try {
+            return await preloadImageCandidate(candidate);
+          } catch {
+            // Try next fallback candidate
+          }
+        }
+        return FALLBACK_PHOTO;
+      }
+
+      function prefetchSpotImages(place, preferLarge = false) {
+        if (!place) return;
+        const list = preferLarge ? place.largeCandidates : place.thumbCandidates;
+        resolveBestCandidateUrl(list).catch(() => {});
+      }
+
       function attachImageFallbackChain(imgEl, candidates) {
         let attemptIndex = 0;
 
@@ -1316,6 +1384,12 @@
           });
           return;
         }
+
+        imgEl.onload = function () {
+          if (this.currentSrc || this.src) {
+            decodedImageUrls.add(this.currentSrc || this.src);
+          }
+        };
 
         imgEl.onerror = function () {
           attemptIndex += 1;
@@ -1914,9 +1988,9 @@
         card.setAttribute('role', 'button');
         card.setAttribute('aria-label', `${place.title}${place.city ? ', ' + place.city : ''}`);
 
-        const isAboveFold = index < 6;
+        const isAboveFold = index < 8;
         const loadingAttr = isAboveFold ? 'eager' : 'lazy';
-        const priorityAttr = index === 0 ? 'fetchpriority="high"' : '';
+        const priorityAttr = index < 4 ? 'fetchpriority="high"' : '';
         const pageTag = `P${String(101 + index).padStart(3, '0')}`;
 
         const cityPill = place.city
@@ -2033,6 +2107,7 @@
         if (index < 0 || index >= visiblePlaces.length) return;
         activeModalIndex = index;
         const place = visiblePlaces[index];
+        const loadToken = ++activeModalLoadToken;
 
         els.placeModal.scrollTop = 0;
         const pageCode = `P${String(101 + index).padStart(3, '0')}`;
@@ -2040,8 +2115,61 @@
         els.modalPrevBtn.disabled = visiblePlaces.length <= 1;
         els.modalNextBtn.disabled = visiblePlaces.length <= 1;
 
+        // Immediately clear previous spot's image so it never flashes
+        els.modalImage.onload = null;
+        els.modalImage.onerror = null;
         els.modalImage.alt = place.title;
-        attachImageFallbackChain(els.modalImage, place.largeCandidates);
+
+        const cachedLarge = place.largeCandidates.find((u) => decodedImageUrls.has(u));
+        const cachedThumb = place.thumbCandidates.find((u) => decodedImageUrls.has(u));
+
+        if (cachedLarge) {
+          els.modalImageFrame.classList.remove('skeleton-pulse');
+          els.modalImage.style.opacity = '1';
+          els.modalImage.referrerPolicy = /staticflickr\.com/i.test(cachedLarge)
+            ? 'no-referrer'
+            : 'strict-origin-when-cross-origin';
+          els.modalImage.src = cachedLarge;
+        } else if (cachedThumb) {
+          // Show instant decoded thumbnail while upgrading to full resolution
+          els.modalImageFrame.classList.remove('skeleton-pulse');
+          els.modalImage.style.opacity = '1';
+          els.modalImage.referrerPolicy = /staticflickr\.com/i.test(cachedThumb)
+            ? 'no-referrer'
+            : 'strict-origin-when-cross-origin';
+          els.modalImage.src = cachedThumb;
+
+          resolveBestCandidateUrl(place.largeCandidates).then((bestUrl) => {
+            if (loadToken !== activeModalLoadToken) return;
+            els.modalImage.referrerPolicy = /staticflickr\.com/i.test(bestUrl)
+              ? 'no-referrer'
+              : 'strict-origin-when-cross-origin';
+            els.modalImage.src = bestUrl;
+          });
+        } else {
+          // Blank the image element right away so old image never lingers
+          els.modalImage.removeAttribute('src');
+          els.modalImage.style.opacity = '0';
+          els.modalImageFrame.classList.add('skeleton-pulse');
+
+          resolveBestCandidateUrl(place.largeCandidates).then((bestUrl) => {
+            if (loadToken !== activeModalLoadToken) return;
+            els.modalImage.referrerPolicy = /staticflickr\.com/i.test(bestUrl)
+              ? 'no-referrer'
+              : 'strict-origin-when-cross-origin';
+            els.modalImage.src = bestUrl;
+            els.modalImage.style.opacity = '1';
+            els.modalImageFrame.classList.remove('skeleton-pulse');
+          });
+        }
+
+        // Prefetch adjacent modal images in the background for instant Next/Prev navigation
+        if (visiblePlaces.length > 1) {
+          const nextPlace = visiblePlaces[(index + 1) % visiblePlaces.length];
+          const prevPlace = visiblePlaces[(index - 1 + visiblePlaces.length) % visiblePlaces.length];
+          prefetchSpotImages(nextPlace, true);
+          prefetchSpotImages(prevPlace, true);
+        }
 
         if (place.city) {
           els.modalCityBtn.classList.remove('hidden');
@@ -2085,9 +2213,12 @@
 
       function closeModal() {
         activeModalIndex = -1;
+        activeModalLoadToken += 1;
         els.placeModal.classList.remove('open');
         els.placeModal.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
+        els.modalImage.removeAttribute('src');
+        els.modalImageFrame.classList.remove('skeleton-pulse');
         updateUrlState(null);
       }
 
@@ -2204,6 +2335,10 @@
       function applyDataset(places) {
         allPlaces = places;
         els.headerTotalBadge.textContent = `${allPlaces.length} SPOTS`;
+
+        // Warm image cache for top above-the-fold cards immediately
+        allPlaces.slice(0, 12).forEach((p) => prefetchSpotImages(p, false));
+
         buildAutocompleteIndex();
         populateCategoryFilters();
         filterPlaces();
