@@ -718,8 +718,11 @@
     <div class="tt-status-strip px-4 sm:px-[10%]">
       <span style="color: var(--tt-fg);">P100</span>
       <span style="color: var(--tt-y);">TAIWAN INDEX</span>
-      <span class="hidden sm:inline" style="color: var(--tt-g);">CEEFAX-TW</span>
-      <span id="tt-live-clock" class="ml-auto tabular-nums" style="color: var(--tt-y);">Mon 23 Nov 22:31/00</span>
+      <span class="hidden sm:inline" style="color: var(--tt-g);">FOOD-TW</span>
+      <span id="tt-live-clock" class="ml-auto tabular-nums">
+        <span style="color: var(--tt-w);">Taipei Time:</span>
+        <span id="tt-live-clock-value" style="color: var(--tt-y);">Tue 08 Dec 19:00/12</span>
+      </span>
     </div>
 
     <div class="w-full px-4 sm:px-[10%] pt-2.5 pb-3">
@@ -1110,6 +1113,7 @@
       const els = {
         topAppBar: document.getElementById('top-app-bar'),
         ttLiveClock: document.getElementById('tt-live-clock'),
+        ttLiveClockValue: document.getElementById('tt-live-clock-value'),
         brandResetBtn: document.getElementById('brand-reset-btn'),
         headerTotalBadge: document.getElementById('header-total-badge'),
         searchInput: document.getElementById('search-input'),
@@ -1159,17 +1163,27 @@
       };
 
       /* ----------------------------------------------------------------------
-         LIVE TELETEXT HEADER CLOCK (DDD DD MMM HH:MM/SS)
+         LIVE TELETEXT HEADER CLOCK (DDD DD MMM HH:MM/SS — Asia/Taipei)
          ---------------------------------------------------------------------- */
       function startTeletextClock() {
-        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        const pad = (n) => String(n).padStart(2, '0');
+        const formatter = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Taipei',
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        });
 
         const tick = () => {
-          const d = new Date();
-          const str = `${days[d.getDay()]} ${pad(d.getDate())} ${months[d.getMonth()]} ${pad(d.getHours())}:${pad(d.getMinutes())}/${pad(d.getSeconds())}`;
-          if (els.ttLiveClock) els.ttLiveClock.textContent = str;
+          const parts = formatter.formatToParts(new Date());
+          const getPart = (type) => (parts.find((p) => p.type === type) || {}).value || '';
+          const str = `${getPart('weekday')} ${getPart('day')} ${getPart('month')} ${getPart('hour')}:${getPart('minute')}/${getPart('second')}`;
+          if (els.ttLiveClockValue) {
+            els.ttLiveClockValue.textContent = str;
+          }
         };
         tick();
         setInterval(tick, 1000);
@@ -1345,21 +1359,34 @@
       }
 
       async function resolveBestCandidateUrl(candidates) {
-        for (const candidate of candidates) {
-          if (!candidate) continue;
-          try {
-            return await preloadImageCandidate(candidate);
-          } catch {
-            // Try next fallback candidate
+        const valid = (candidates || []).filter(Boolean);
+        if (!valid.length) return FALLBACK_PHOTO;
+
+        const alreadyCached = valid.find((u) => decodedImageUrls.has(u));
+        if (alreadyCached) return alreadyCached;
+
+        const primaryGroup = valid.slice(0, 2);
+        try {
+          if (typeof Promise.any === 'function') {
+            return await Promise.any(primaryGroup.map((u) => preloadImageCandidate(u)));
+          }
+          return await preloadImageCandidate(primaryGroup[0]);
+        } catch {
+          for (const candidate of valid.slice(2)) {
+            try {
+              return await preloadImageCandidate(candidate);
+            } catch {
+              // Try next fallback candidate
+            }
           }
         }
         return FALLBACK_PHOTO;
       }
 
       function prefetchSpotImages(place, preferLarge = false) {
-        if (!place) return;
+        if (!place) return Promise.resolve(FALLBACK_PHOTO);
         const list = preferLarge ? place.largeCandidates : place.thumbCandidates;
-        resolveBestCandidateUrl(list).catch(() => {});
+        return resolveBestCandidateUrl(list).catch(() => FALLBACK_PHOTO);
       }
 
       function attachImageFallbackChain(imgEl, candidates) {
@@ -1673,58 +1700,111 @@
       }
 
       function buildAutocompleteIndex() {
-        const seen = new Set();
-        const entries = [];
-        const cityCounts = new Map();
-
-        allPlaces.forEach((p) => {
-          if (p.city) {
-            const key = p.city.toLowerCase();
-            cityCounts.set(key, (cityCounts.get(key) || 0) + 1);
-          }
-        });
-
-        const addTerm = (term, type, priority, count) => {
-          const clean = String(term || '').trim().replace(/\s+/g, ' ');
+        const map = new Map();
+        const addEntry = (term, type, priority, count) => {
+          const clean = String(term || '').trim();
+          if (!clean) return;
           const lower = clean.toLowerCase();
-          if (!clean || seen.has(lower)) return;
-          seen.add(lower);
-          entries.push({ term: clean, lower, type, priority, count });
+          const key = `${type}::${lower}`;
+          if (!map.has(key)) {
+            map.set(key, { term: clean, lower, type, priority, count });
+          }
         };
 
+        const cityCounts = new Map();
+        const cityLabels = new Map();
         allPlaces.forEach((p) => {
-          if (p.city) {
-            addTerm(p.city, 'city', 1, cityCounts.get(p.city.toLowerCase()) || 0);
-          }
+          if (!p.city) return;
+          const lower = p.city.toLowerCase();
+          cityCounts.set(lower, (cityCounts.get(lower) || 0) + 1);
+          if (!cityLabels.has(lower)) cityLabels.set(lower, p.city);
+        });
+
+        cityLabels.forEach((label, lower) => {
+          addEntry(label, 'city', 1, cityCounts.get(lower) || 0);
         });
 
         allPlaces.forEach((p) => {
-          p.categories.forEach((cat) => addTerm(cat, 'food', 2));
-        });
+          p.categories.forEach((cat) => addEntry(cat, 'food', 2));
+          addEntry(p.title, 'place', 3);
 
-        allPlaces.forEach((p) => {
-          addTerm(p.title, 'place', 3);
-        });
+          const words = `${p.title} ${p.description}`
+            .toLowerCase()
+            .replace(/[^a-z0-9\u4e00-\u9fff\s-]/g, ' ')
+            .split(/\s+/);
 
-        allPlaces.forEach((p) => {
-          const blob = `${p.title} ${p.description}`;
-          const words = blob.match(/[a-zA-Z0-9\u4e00-\u9fff]{3,}/g) || [];
           words.forEach((w) => {
-            if (!STOP_WORDS.has(w.toLowerCase())) {
-              addTerm(w, 'word', 4);
+            if (w.length >= 4 && !STOP_WORDS.has(w)) {
+              addEntry(w, 'word', 4);
             }
           });
         });
 
-        entries.sort((a, b) => a.priority - b.priority || a.term.localeCompare(b.term));
-        autocompleteIndex = entries;
+        autocompleteIndex = Array.from(map.values()).sort((a, b) => {
+          if (a.priority !== b.priority) return a.priority - b.priority;
+          return a.term.localeCompare(b.term);
+        });
+      }
+
+      let luckyPrefetchQueue = [];
+      let lastLuckySlug = '';
+
+      function replenishLuckyQueue(targetSize = 4) {
+        if (!allPlaces.length) return;
+        const pool = allPlaces.filter(
+          (p) => p.slug !== lastLuckySlug && !luckyPrefetchQueue.some((q) => q.slug === p.slug)
+        );
+        const source = pool.length ? pool : allPlaces;
+
+        while (luckyPrefetchQueue.length < targetSize && source.length > 0) {
+          const pick = source[Math.floor(Math.random() * source.length)];
+          if (!luckyPrefetchQueue.some((q) => q.slug === pick.slug)) {
+            luckyPrefetchQueue.push(pick);
+            prefetchSpotImages(pick, false);
+            prefetchSpotImages(pick, true);
+          } else {
+            break;
+          }
+        }
+      }
+
+      function pickPreloadedLuckyPlace() {
+        if (!allPlaces.length) return null;
+
+        // Prefer a queued place whose image is already decoded in memory
+        const readyIdx = luckyPrefetchQueue.findIndex(
+          (p) =>
+            p.slug !== lastLuckySlug &&
+            (p.largeCandidates.some((u) => decodedImageUrls.has(u)) ||
+              p.thumbCandidates.some((u) => decodedImageUrls.has(u)))
+        );
+
+        let chosen = null;
+        if (readyIdx !== -1) {
+          chosen = luckyPrefetchQueue.splice(readyIdx, 1)[0];
+        } else if (luckyPrefetchQueue.length > 0) {
+          chosen = luckyPrefetchQueue.shift();
+        } else {
+          const fallbackPool = allPlaces.filter((p) => p.slug !== lastLuckySlug);
+          const list = fallbackPool.length ? fallbackPool : allPlaces;
+          chosen = list[Math.floor(Math.random() * list.length)];
+        }
+
+        lastLuckySlug = chosen.slug;
+        replenishLuckyQueue(4);
+        return chosen;
       }
 
       function triggerFeelingLucky() {
         els.searchInput.blur();
         hideAutocomplete();
         if (!allPlaces.length) return;
-        const randomPlace = allPlaces[Math.floor(Math.random() * allPlaces.length)];
+        const randomPlace = pickPreloadedLuckyPlace();
+        if (!randomPlace) return;
+
+        // Kick off immediate high-res load before DOM render
+        prefetchSpotImages(randomPlace, true);
+
         activeCategory = 'ALL';
         populateCategoryFilters();
         searchQuery = randomPlace.title;
@@ -1835,7 +1915,7 @@
       function updateAutocompleteSuggestions(rawInput) {
         const query = String(rawInput || '').trim().toLowerCase();
         highlightedSuggestionIdx = -1;
-
+        replenishLuckyQueue(4);
         let matches = [];
         if (!query) {
           matches = autocompleteIndex
@@ -1868,7 +1948,7 @@
           food: 'CAT',
           place: 'SPOT',
           word: 'TAG',
-          lucky: 'RND'
+          lucky: 'RANDOM'
         };
 
         const frag = document.createDocumentFragment();
@@ -2334,11 +2414,12 @@
 
       function applyDataset(places) {
         allPlaces = places;
+        luckyPrefetchQueue = [];
         els.headerTotalBadge.textContent = `${allPlaces.length} SPOTS`;
 
-        // Warm image cache for top above-the-fold cards immediately
+        // Warm image cache for top above-the-fold cards & pre-roll Lucky queue immediately
         allPlaces.slice(0, 12).forEach((p) => prefetchSpotImages(p, false));
-
+        replenishLuckyQueue(4);
         buildAutocompleteIndex();
         populateCategoryFilters();
         filterPlaces();
@@ -2849,6 +2930,12 @@
         });
 
         document.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key === '8' || e.code === 'Digit8')) {
+            e.preventDefault();
+            triggerFeelingLucky();
+            return;
+          }
+
           if (activeModalIndex !== -1) {
             if (e.key === 'Escape') closeModal();
             else if (e.key === 'ArrowLeft') navigateModal(-1);
