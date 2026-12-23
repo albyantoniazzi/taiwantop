@@ -7,22 +7,27 @@
   <!-- Load VT323 from Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://data.jsdelivr.com" crossorigin>
+  <link rel="preconnect" href="https://albyantoniazzi.github.io" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
   <style>
     /* ==========================================================================
-       DESIGN TOKENS & PHOSPHOR CRT SURFACE
+       DESIGN TOKENS — ORBITAL CHART
        ========================================================================== */
     :root {
-      --ground: #010402;
-      --dim: #2f9a56;
-      --norm: #63e58c;
-      --bright: #b4ffcb;
-      --hover-bg: #0d2417;
-      --focus-bg: #7dffa5;
-      --glow: rgba(70, 255, 130, 0.42);
-      --glow-bar: rgba(70, 255, 130, 0.34);
-      --row: 36px;
-      --name-col: 260px;
+      --ground: #0b0f15;
+      --panel: #0e131b;
+      --text: #dbe6f0;
+      --muted: #8fa3b8;
+      --ink: #ff6b3d;
+      --ink-glow: rgba(255, 107, 61, 0.28);
+      --ink-core: #ffe2d4;
+      --line: #96b0cc;
+      --border: rgba(150, 176, 204, 0.55);
+      --border-soft: rgba(150, 176, 204, 0.24);
+      --hover-bg: rgba(150, 176, 204, 0.08);
+      --row: 40px;
+      --name-col: 270px;
     }
 
     *, *::before, *::after {
@@ -34,260 +39,244 @@
       padding: 0;
       min-height: 100%;
       background: var(--ground);
-      color: var(--norm);
-      font: 400 25.6px/1 "VT323", monospace;
-      font-kerning: none;
-      font-variant-ligatures: none;
-      -webkit-font-smoothing: none;
+      color: var(--text);
+      font: 400 24px/1 "VT323", monospace;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .pb {
+    /* Subtle orbital chart background grid */
+    .oc {
       position: relative;
       min-height: 100vh;
       overflow-x: hidden;
-      background: var(--ground);
-      color: var(--norm);
-      padding: 22px 28px 96px;
-    }
-
-    /* Fixed CRT scanlines & vignette */
-    .pb::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: 40;
       background:
-        radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.56) 100%),
-        repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0 1px, rgba(0, 0, 0, 0.3) 1px 2px);
-      pointer-events: none;
+        radial-gradient(circle at 22% 38%, rgba(150, 176, 204, 0.06) 0, transparent 52%),
+        linear-gradient(to right, rgba(150, 176, 204, 0.04) 1px, transparent 1px) 0 0 / 48px 48px,
+        linear-gradient(to bottom, rgba(150, 176, 204, 0.04) 1px, transparent 1px) 0 0 / 48px 48px,
+        var(--ground);
+      color: var(--text);
+      padding: 24px 28px 96px;
     }
 
-    /* Subtle rolling power-supply ripple */
-    .pb::after {
-      content: "";
-      position: fixed;
-      left: 0;
-      right: 0;
-      top: 0;
-      height: 1080px;
-      z-index: 41;
-      background: linear-gradient(
-        to bottom,
-        rgba(120, 255, 160, 0) 0px,
-        rgba(120, 255, 160, 0.03) 150px,
-        rgba(120, 255, 160, 0) 300px,
-        rgba(120, 255, 160, 0) 540px,
-        rgba(120, 255, 160, 0.03) 690px,
-        rgba(120, 255, 160, 0) 840px
-      );
-      pointer-events: none;
-      animation: pb-ripple 5.6s linear infinite;
-    }
-
-    @keyframes pb-ripple {
-      from { transform: translateY(0); }
-      to { transform: translateY(-540px); }
-    }
-
-    @keyframes pb-supply {
-      0%, 100% { opacity: 1; }
-      9% { opacity: 0.972; }
-      21% { opacity: 0.992; }
-      34% { opacity: 0.965; }
-      47% { opacity: 1; }
-      58% { opacity: 0.98; }
-      63% { opacity: 0.958; }
-      76% { opacity: 0.995; }
-      88% { opacity: 0.975; }
-    }
-
-    .pb-shell {
+    .oc-shell {
       position: relative;
-      z-index: 10;
+      z-index: 2;
       max-width: 960px;
       margin: 0 auto;
-      animation: pb-supply 4.3s linear infinite;
     }
 
-    /* Phosphor ink helpers */
     [data-ink="dim"] {
-      color: var(--dim);
-      text-shadow: 0 0 4px rgba(47, 154, 86, 0.35);
+      color: var(--muted);
     }
 
     [data-ink="norm"] {
-      color: var(--norm);
-      text-shadow: 0 0 5px var(--glow);
+      color: var(--text);
     }
 
     [data-ink="bright"] {
-      color: var(--bright);
-      text-shadow: 0 0 7px rgba(180, 255, 203, 0.55);
+      color: var(--text);
     }
 
     /* ==========================================================================
        HEADER & CONTROLS
        ========================================================================== */
-    .pb-controls-bar {
+    .oc-controls-bar {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-bottom: 14px;
-      margin-bottom: 14px;
-      border-bottom: 2px solid var(--dim);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      background: var(--panel);
     }
 
-    .pb-title-wrap {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .pb-title {
-      margin: 0;
-      font-size: 30px;
-      font-weight: 400;
-      line-height: 1;
-      text-transform: uppercase;
-    }
-
-    .pb-subtitle {
-      font-size: 22px;
-      line-height: 1;
-    }
-
-    .pb-actions {
+    .oc-title-wrap {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 14px;
+      flex-wrap: nowrap;
+      min-width: 0;
     }
 
-    .pb-filter {
-      width: 190px;
-      height: 32px;
-      padding: 0 8px;
-      border: 2px solid var(--dim);
-      border-radius: 0;
-      background: var(--ground);
-      color: var(--bright);
-      font: 400 22px/1 "VT323", monospace;
-      outline: none;
+    .oc-title {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 400;
+      line-height: 28px;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .pb-filter::placeholder {
-      color: var(--dim);
+    .oc-subtitle {
+      font-size: 18px;
+      line-height: 1;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
     }
 
-    .pb-filter:focus-visible {
-      border-color: var(--bright);
-      box-shadow: 0 0 6px var(--glow-bar);
+    .oc-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
-    .pb-btn {
+    .oc-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 32px;
-      padding: 0 12px;
-      border: 2px solid var(--dim);
+      height: 34px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
       border-radius: 0;
       background: var(--ground);
-      color: var(--norm);
-      font: 400 22px/1 "VT323", monospace;
+      color: var(--text);
+      font: 400 21px/1 "VT323", monospace;
       text-transform: uppercase;
+      letter-spacing: 0.03em;
       cursor: pointer;
       outline: none;
-      text-shadow: 0 0 5px var(--glow);
-      transition: background-color 100ms ease, color 100ms ease, border-color 100ms ease;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
     }
 
-    .pb-btn:hover,
-    .pb-btn[aria-pressed="true"] {
-      background: var(--focus-bg);
-      border-color: var(--focus-bg);
+    .oc-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .oc-title {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 400;
+      line-height: 28px;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+
+    .oc-subtitle {
+      font-size: 18px;
+      line-height: 1;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .oc-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .oc-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 34px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--ground);
+      color: var(--text);
+      font: 400 21px/1 "VT323", monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      outline: none;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .oc-btn:hover {
+      background: var(--hover-bg);
+      border-color: var(--line);
+    }
+
+    .oc-btn[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
       color: var(--ground);
-      text-shadow: none;
     }
 
-    .pb-btn:focus-visible {
-      outline: 2px solid var(--bright);
+    .oc-btn:focus-visible {
+      outline: 2px solid var(--text);
       outline-offset: 2px;
     }
 
     /* ==========================================================================
-       WATERFALL HEADER, AXIS & ROWS
+       ORBITAL LIST & TELEMETRY TRACKS
        ========================================================================== */
-    .pb-grid {
+    .oc-grid {
       position: relative;
+      border: 1px solid var(--border);
+      background: rgba(11, 15, 21, 0.88);
       outline: 0;
     }
 
-    .pb-head,
-    .pb-row {
+    .oc-head,
+    .oc-row {
       display: grid;
       grid-template-columns: var(--name-col) minmax(0, 1fr);
       align-items: center;
     }
 
-    .pb-head {
-      height: 52px;
+    .oc-head {
+      height: 44px;
       position: relative;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
     }
 
-    .pb-corner {
+    .oc-corner {
       display: flex;
-      align-items: flex-start;
-      height: 52px;
-      padding-left: 4px;
-      line-height: 24px;
+      align-items: center;
+      height: 44px;
+      padding-left: 14px;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
 
-    .pb-time {
+    .oc-time {
       position: relative;
-      height: 52px;
+      height: 44px;
     }
 
-    .pb-axis {
+    .oc-axis {
       position: absolute;
       inset: 0;
       pointer-events: none;
     }
 
-    .pb-tick {
+    .oc-tick {
       position: absolute;
       top: 0;
       bottom: 0;
       width: 0;
     }
 
-    .pb-tick-label {
+    .oc-tick-label {
       position: absolute;
-      top: 0;
+      top: 50%;
       left: 0;
-      line-height: 24px;
+      transform: translate(-50%, -50%);
       white-space: nowrap;
-      transform: translateX(-50%);
-      font-size: 22px;
+      font-size: 17px;
+      color: var(--muted);
     }
 
-    .pb-tick-guide {
+    .oc-guides {
       position: absolute;
-      top: 52px;
-      bottom: 0;
-      left: -1px;
-      width: 2px;
-      background: repeating-linear-gradient(to bottom, var(--dim) 0 2px, transparent 2px 4px);
-      opacity: 0.45;
-      pointer-events: none;
-    }
-
-    .pb-guides {
-      position: absolute;
-      top: 0;
+      top: 44px;
       bottom: 0;
       left: var(--name-col);
       right: 0;
@@ -295,71 +284,98 @@
       z-index: 0;
     }
 
-    .pb-row {
+    .oc-tick-guide {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 1px;
+      background: rgba(150, 176, 204, 0.14);
+    }
+
+    .oc-row {
       position: relative;
       z-index: 1;
       min-height: var(--row);
       outline: 0;
-      text-decoration: none;
-      color: inherit;
+      color: var(--text);
+      border-top: 1px solid var(--border-soft);
+      transition: background-color 110ms ease, color 110ms ease;
     }
 
-    .pb-row:hover {
-      background: linear-gradient(var(--hover-bg), var(--hover-bg)) 0 2px / 100% calc(100% - 4px) no-repeat;
+    .oc-row:first-child {
+      border-top: 0;
     }
 
-    .pb-row:focus-visible,
-    .pb-row:has(.pb-link:focus-visible),
-    .pb-row:has(.pb-toggle:focus-visible) {
-      background: linear-gradient(var(--focus-bg), var(--focus-bg)) 0 2px / 100% calc(100% - 4px) no-repeat;
+    .oc-row:hover {
+      background: var(--hover-bg);
     }
 
-    .pb-row:focus-visible [data-ink],
-    .pb-row:has(.pb-link:focus-visible) [data-ink],
-    .pb-row:has(.pb-toggle:focus-visible) [data-ink] {
+    .oc-row:hover .oc-leader {
+      background: var(--ink);
+    }
+
+    .oc-row:hover .oc-node {
+      background: var(--ink-core);
+      box-shadow: 0 0 0 5px var(--ink-glow);
+    }
+
+    .oc-row:focus-visible,
+    .oc-row:has(.oc-link:focus-visible),
+    .oc-row:has(.oc-toggle:focus-visible) {
+      background: var(--ink);
       color: var(--ground);
-      text-shadow: none;
     }
 
-    .pb-row:focus-visible .pb-fill,
-    .pb-row:has(.pb-link:focus-visible) .pb-fill,
-    .pb-row:has(.pb-toggle:focus-visible) .pb-fill {
-      background: var(--ground);
-      box-shadow: none;
-    }
-
-    .pb-row:focus-visible .pb-span-bar,
-    .pb-row:has(.pb-toggle:focus-visible) .pb-span-bar {
-      border-inline-color: var(--ground);
-      background: linear-gradient(var(--ground), var(--ground)) center / 100% 2px no-repeat;
-    }
-
-    .pb-row:focus-visible .pb-tri,
-    .pb-row:has(.pb-toggle:focus-visible) .pb-tri {
-      background: var(--ground);
-    }
-
-    .pb-row:focus-visible .pb-tally,
-    .pb-row:has(.pb-link:focus-visible) .pb-tally {
-      background: transparent;
+    .oc-row:focus-visible [data-ink],
+    .oc-row:has(.oc-link:focus-visible) [data-ink],
+    .oc-row:has(.oc-toggle:focus-visible) [data-ink] {
       color: var(--ground);
-      text-shadow: none;
     }
 
-    .pb-name {
+    .oc-row:focus-visible .oc-leader,
+    .oc-row:has(.oc-link:focus-visible) .oc-leader,
+    .oc-row:has(.oc-toggle:focus-visible) .oc-leader {
+      background: var(--ground);
+    }
+
+    .oc-row:focus-visible .oc-node,
+    .oc-row:has(.oc-link:focus-visible) .oc-node,
+    .oc-row:has(.oc-toggle:focus-visible) .oc-node {
+      background: var(--ground);
+      box-shadow: 0 0 0 4px rgba(11, 15, 21, 0.25);
+    }
+
+    .oc-row:focus-visible .oc-mark svg,
+    .oc-row:has(.oc-link:focus-visible) .oc-mark svg {
+      stroke: var(--ground);
+    }
+
+    .oc-row:focus-visible .oc-mark .oc-mark-body,
+    .oc-row:has(.oc-link:focus-visible) .oc-mark .oc-mark-body {
+      fill: var(--ground);
+      stroke: var(--ink);
+    }
+
+    .oc-row:focus-visible .oc-tri,
+    .oc-row:has(.oc-toggle:focus-visible) .oc-tri {
+      border-color: var(--ground);
+    }
+
+    .oc-name {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       min-height: var(--row);
-      padding-right: 12px;
+      padding: 0 12px 0 14px;
       min-width: 0;
     }
 
-    .pb-name.is-child {
-      padding-left: 16px;
+    .oc-name.is-child {
+      padding-left: 22px;
     }
 
-    .pb-toggle {
+    .oc-toggle {
       display: grid;
       place-items: center;
       flex: none;
@@ -373,80 +389,188 @@
       outline: 0;
     }
 
-    .pb-tri {
+    .oc-tri {
       display: block;
-      width: 12px;
-      height: 14px;
-      background: var(--norm);
-      clip-path: polygon(0 22%, 100% 22%, 50% 78%);
+      width: 10px;
+      height: 10px;
+      border: 1.5px solid var(--ink);
+      border-radius: 50%;
+      background: var(--ink);
+      transition: background-color 120ms ease;
     }
 
-    .pb-tri.is-closed {
-      clip-path: polygon(17% 0, 17% 100%, 80% 50%);
+    .oc-tri.is-closed {
+      background: transparent;
+      border-color: var(--line);
     }
 
-    .pb-link {
+    .oc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       color: inherit;
       text-decoration: none;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       outline: 0;
+      font-size: 26px;
       line-height: var(--row);
+      min-width: 0;
     }
 
-    .pb-row.is-visited .pb-link {
-      text-decoration: underline 2px;
+    .oc-link-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .oc-ext-arrow {
+      flex: none;
+      width: 13px;
+      height: 13px;
+      stroke: var(--muted);
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 120ms ease, transform 120ms ease;
+    }
+
+    .oc-row:hover .oc-ext-arrow {
+      stroke: var(--ink);
+      transform: translate(1px, -1px);
+    }
+
+    .oc-row:focus-visible .oc-ext-arrow,
+    .oc-row:has(.oc-link:focus-visible) .oc-ext-arrow,
+    .oc-row:has(.oc-bar-link:focus-visible) .oc-ext-arrow {
+      stroke: var(--ground);
+    }
+
+    .oc-row.is-visited .oc-link-text {
+      text-decoration: underline 1.5px;
       text-underline-offset: 4px;
     }
 
-    .pb-bar {
+    .oc-mark {
+      margin-left: auto;
+      width: 16px;
+      height: 16px;
+      flex: none;
+      opacity: 0;
+      transition: opacity 120ms ease;
+    }
+
+    .oc-row.is-visited .oc-mark,
+    .oc-row:hover .oc-mark,
+    .oc-row:has(.oc-link:focus-visible) .oc-mark {
+      opacity: 1;
+    }
+
+    .oc-mark svg {
+      display: block;
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.8;
+    }
+
+    .oc-mark .oc-mark-body {
+      fill: var(--ink);
+      stroke: var(--ground);
+      stroke-width: 1.8;
+    }
+
+    .oc-bar {
       position: relative;
       height: var(--row);
       display: flex;
       align-items: center;
+      padding-right: 14px;
     }
 
-    .pb-fill {
-      position: absolute;
-      top: 10px;
-      bottom: 10px;
-      left: 0;
-      min-width: 3px;
-      background: var(--norm);
-      box-shadow: 0 0 6px var(--glow-bar);
+    .oc-bar-link {
+      cursor: pointer;
+      color: inherit;
+      text-decoration: none;
+      outline: 0;
     }
 
-    .pb-span-bar {
-      position: absolute;
-      top: 10px;
-      bottom: 10px;
-      left: 0;
-      width: 100%;
-      border-inline: 2px solid var(--bright);
-      background: linear-gradient(var(--bright), var(--bright)) center / 100% 2px no-repeat;
+    .oc-row:has(.oc-bar-link:focus-visible) {
+      background: var(--ink);
+      color: var(--ground);
     }
 
-    .pb-tally {
-      position: absolute;
-      top: 0;
-      padding: 0 6px;
-      line-height: var(--row);
-      white-space: nowrap;
-      font-size: 22px;
+    .oc-row:has(.oc-bar-link:focus-visible) [data-ink] {
+      color: var(--ground);
+    }
+
+    .oc-row:has(.oc-bar-link:focus-visible) .oc-leader {
       background: var(--ground);
     }
 
-    .pb-row:hover .pb-tally {
-      background: var(--hover-bg);
+    .oc-row:has(.oc-bar-link:focus-visible) .oc-node {
+      background: var(--ground);
+      box-shadow: 0 0 0 4px rgba(11, 15, 21, 0.25);
+    }
+
+    /* Horizontal orbital leader line */
+    .oc-leader {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      height: 1px;
+      transform: translateY(-50%);
+      background: rgba(150, 176, 204, 0.42);
+      transition: background-color 120ms ease;
+    }
+
+    /* Glowing orbital body marker at the end of the leader line */
+    .oc-node {
+      position: absolute;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--ink-core);
+      box-shadow: 0 0 0 4px var(--ink-glow);
+      transition: box-shadow 120ms ease, background-color 120ms ease;
+    }
+
+    .oc-span-bar {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 14px;
+      height: 1px;
+      transform: translateY(-50%);
+      background: var(--border);
+    }
+
+    .oc-tally {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 0 6px;
+      line-height: 20px;
+      white-space: nowrap;
+      font-size: 18px;
+      color: var(--muted);
+    }
+
+    .oc-tally .oc-date {
+      margin-left: 8px;
+      opacity: 0.78;
     }
 
     /* Inline Thumbnails Mode */
-    .pb-inline-thumb {
+    .oc-inline-thumb {
       display: none;
       width: 80px;
       height: 50px;
-      border: 2px solid var(--dim);
+      border: 1px solid var(--border);
       position: relative;
       overflow: hidden;
       background: var(--ground);
@@ -454,11 +578,11 @@
       margin: 4px 0;
     }
 
-    .pb.show-thumbs .pb-inline-thumb {
+    .oc.show-thumbs .oc-inline-thumb {
       display: block;
     }
 
-    .pb-inline-thumb iframe {
+    .oc-inline-thumb iframe {
       position: absolute;
       top: 0;
       left: 0;
@@ -470,59 +594,68 @@
       pointer-events: none;
     }
 
-    .pb-status-msg {
-      padding: 20px 4px;
-      font-size: 24px;
+    .oc-status-msg {
+      padding: 20px 14px;
+      font-size: 22px;
+      color: var(--muted);
     }
 
-    .pb-hidden {
+    .oc-hidden {
       display: none !important;
     }
 
     /* ==========================================================================
-       BOTTOM TELEMETRY STATUS BAR
+       BOTTOM TELEMETRY BAR
        ========================================================================== */
-    .pb-status {
+    .oc-status {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       z-index: 30;
-      background: var(--ground);
-      border-top: 2px solid var(--dim);
+      background: var(--panel);
+      border-top: 1px solid var(--border);
       padding: 10px 28px 12px;
     }
 
-    .pb-status-inner {
+    .oc-status-inner {
       max-width: 960px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: 1fr auto;
       gap: 2px 16px;
-      line-height: 24px;
+      line-height: 22px;
       white-space: nowrap;
     }
 
-    .pb-status-name {
+    .oc-status-name {
       overflow: hidden;
       text-overflow: ellipsis;
+      font-size: 24px;
+      color: var(--text);
     }
 
-    .pb-status-right {
+    .oc-status-right {
       justify-self: end;
+      font-size: 20px;
+    }
+
+    .oc-status-sub {
+      font-size: 18px;
+      color: var(--muted);
     }
 
     /* ==========================================================================
        FLOATING LIVE SCREENSHOT INSPECTOR
        ========================================================================== */
-    .pb-preview-floater {
+    .oc-preview-floater {
       position: fixed;
       right: 28px;
       bottom: 84px;
-      width: 300px;
-      background: var(--ground);
-      border: 2px solid var(--norm);
-      box-shadow: 0 0 12px rgba(70, 255, 130, 0.25);
+      width: 304px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
       padding: 8px;
       z-index: 35;
       pointer-events: none;
@@ -531,39 +664,40 @@
       transition: opacity 140ms ease, transform 140ms ease;
     }
 
-    .pb-preview-floater.is-visible {
+    .oc-preview-floater.is-visible {
       opacity: 1;
       transform: translateY(0);
     }
 
-    .pb-preview-head {
+    .oc-preview-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 20px;
+      font-size: 19px;
       line-height: 1;
       padding-bottom: 6px;
       margin-bottom: 6px;
-      border-bottom: 2px solid var(--dim);
+      border-bottom: 1px solid var(--border-soft);
     }
 
-    .pb-preview-head span:first-child {
+    .oc-preview-head span:first-child {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       max-width: 210px;
+      color: var(--text);
     }
 
-    .pb-viewport {
+    .oc-viewport {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 10;
       overflow: hidden;
-      border: 2px solid var(--dim);
+      border: 1px solid var(--border);
       background: #fff;
     }
 
-    .pb-viewport iframe {
+    .oc-viewport iframe {
       position: absolute;
       top: 0;
       left: 0;
@@ -575,20 +709,20 @@
       background: #fff;
     }
 
-    .pb-viewport-badge {
+    .oc-viewport-badge {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
-      background: rgba(1, 4, 2, 0.92);
-      color: var(--bright);
+      font-size: 20px;
+      background: rgba(11, 15, 21, 0.9);
+      color: var(--text);
       pointer-events: none;
       transition: opacity 150ms ease;
     }
 
-    .pb-viewport-badge.is-loaded {
+    .oc-viewport-badge.is-loaded {
       opacity: 0;
     }
 
@@ -596,74 +730,63 @@
        ACCESSIBILITY: REDUCED MOTION & RESPONSIVE ADAPTATIONS
        ========================================================================== */
     @media (prefers-reduced-motion: reduce) {
-      .pb-shell,
-      .pb::after {
-        animation: none !important;
-      }
       *, *::before, *::after {
+        animation: none !important;
         transition-duration: 0.01ms !important;
       }
     }
 
     @media (max-width: 680px) {
       :root {
-        --name-col: 170px;
+        --name-col: 176px;
       }
-      .pb {
+      .oc {
         padding: 16px 14px 96px;
       }
-      .pb-filter {
+      .oc-filter {
         width: 100%;
       }
-      .pb-status {
+      .oc-status {
         padding: 10px 14px;
       }
-      .pb-inline-thumb,
-      .pb-preview-floater {
+      .oc-inline-thumb,
+      .oc-preview-floater {
         display: none !important;
       }
     }
   </style>
 </head>
 <body>
-  <div class="pb" id="app-shell">
-    <div class="pb-shell">
-      <header class="pb-controls-bar">
-        <div class="pb-title-wrap">
-          <h1 class="pb-title" data-ink="bright">TaiwanTop</h1>
-          <span class="pb-subtitle" data-ink="dim">HTML Index / Lightest &rarr; Heaviest</span>
+  <div class="oc" id="app-shell">
+    <div class="oc-shell">
+      <header class="oc-controls-bar">
+        <div class="oc-title-wrap">
+          <h1 class="oc-title">TAIWANtop HTML comparison tool</h1>
+          <span class="oc-subtitle" id="sort-subtitle">&middot; Lightest &rarr; Heaviest</span>
         </div>
-        <div class="pb-actions">
-          <input
-            type="search"
-            id="filter-input"
-            class="pb-filter"
-            placeholder="Filter *.html..."
-            aria-label="Filter HTML files"
-            autocomplete="off"
-          />
-          <button type="button" id="thumbs-btn" class="pb-btn" aria-pressed="false" title="Toggle inline page screenshots">
-            Thumbs
+        <div class="oc-actions">
+          <button type="button" id="sort-btn" class="oc-btn" title="Toggle sort order between Size and Date">
+            Sort: Size
           </button>
-          <button type="button" id="refresh-btn" class="pb-btn" title="Refresh directory list">
-            Refresh
+          <button type="button" id="thumbs-btn" class="oc-btn" aria-pressed="false" title="Toggle inline page screenshots">
+            Thumbs
           </button>
         </div>
       </header>
 
-      <main class="pb-grid" role="region" aria-label="TaiwanTop HTML directory waterfall">
-        <div class="pb-head">
-          <div class="pb-corner">
-            <span data-ink="dim" id="header-date">GitHub Pages</span>
+      <main class="oc-grid" role="region" aria-label="TaiwanTop HTML directory">
+        <div class="oc-head">
+          <div class="oc-corner">
+            <span id="header-date">VERSION</span>
           </div>
-          <div class="pb-time" aria-hidden="true">
-            <div class="pb-axis" id="axis-ticks"></div>
+          <div class="oc-time" aria-hidden="true">
+            <div class="oc-axis" id="axis-ticks"></div>
           </div>
         </div>
 
-        <div class="pb-guides" id="axis-guides" aria-hidden="true"></div>
+        <div class="oc-guides" id="axis-guides" aria-hidden="true"></div>
 
-        <div id="status" class="pb-status-msg" data-ink="norm" role="status" aria-live="polite">
+        <div id="status" class="oc-status-msg" role="status" aria-live="polite">
           Loading directory...
         </div>
 
@@ -672,24 +795,24 @@
     </div>
 
     <!-- Floating Live Screenshot Inspector -->
-    <aside id="preview-floater" class="pb-preview-floater" aria-hidden="true">
-      <div class="pb-preview-head">
-        <span id="preview-title" data-ink="bright">Snapshot</span>
+    <aside id="preview-floater" class="oc-preview-floater" aria-hidden="true">
+      <div class="oc-preview-head">
+        <span id="preview-title">Snapshot</span>
         <span data-ink="dim">1280x800</span>
       </div>
-      <div class="pb-viewport" id="preview-viewport">
+      <div class="oc-viewport" id="preview-viewport">
         <iframe id="preview-frame" title="Page preview" sandbox="allow-scripts allow-same-origin" loading="lazy"></iframe>
-        <div id="preview-badge" class="pb-viewport-badge">Rendering...</div>
+        <div id="preview-badge" class="oc-viewport-badge">Rendering...</div>
       </div>
     </aside>
 
-    <!-- Bottom CRT Status Bar -->
-    <footer class="pb-status" aria-live="polite">
-      <div class="pb-status-inner">
-        <span class="pb-status-name" id="status-name" data-ink="bright">taiwantop/</span>
-        <span class="pb-status-right" id="status-size" data-ink="bright">0.0 KB</span>
-        <span id="status-sub" data-ink="norm">Open links in new tab</span>
-        <span class="pb-status-right" id="status-count" data-ink="norm">0 files</span>
+    <!-- Bottom Status Bar -->
+    <footer class="oc-status" aria-live="polite">
+      <div class="oc-status-inner">
+        <span class="oc-status-name" id="status-name">taiwantop/</span>
+        <span class="oc-status-right" id="status-size" data-ink="norm">0.0 KB</span>
+        <span class="oc-status-sub" id="status-sub">Open links in new tab</span>
+        <span class="oc-status-right" id="status-count" data-ink="dim">0 files</span>
       </div>
     </footer>
   </div>
@@ -701,77 +824,135 @@
     const OWNER = 'albyantoniazzi';
     const REPO = 'taiwantop';
     const DIRECTORY_PATH = '';
+    const CACHE_KEY = `gh_index_cache_${OWNER}_${REPO}_${DIRECTORY_PATH || 'root'}`;
+    const DATES_CACHE_KEY = `gh_dates_cache_${OWNER}_${REPO}`;
+    const CACHE_TTL_MS = 1000 * 60 * 60; // 1 hour
 
     let cachedFiles = [];
+    let sortMode = 'size'; // 'size' | 'date'
     let isExpanded = true;
     let showInlineThumbs = false;
+    let previewShowTimer = null;
     let previewHideTimer = null;
     const visitedSet = new Set();
 
-    function formatKB(bytes) {
-      if (!bytes || bytes <= 0) return '0.1';
-      const kb = bytes / 1024;
-      return kb >= 100 ? kb.toFixed(0) : kb.toFixed(1);
-    }
-
-    function resolvePageUrl(fileName) {
-      const pathPrefix = DIRECTORY_PATH ? `${DIRECTORY_PATH.replace(/^\/|\/$/g, '')}/` : '';
-      const isSameRepoHost =
-        window.location.hostname.endsWith('github.io') ||
-        window.location.protocol === 'file:';
-      if (isSameRepoHost) {
-        return `${pathPrefix}${fileName}`;
+    function readJsonStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
       }
-      return `https://${OWNER}.github.io/${REPO}/${pathPrefix}${fileName}`;
     }
 
-    function updateStatusBar(name, sizeText, subText, countText) {
-      document.getElementById('status-name').textContent = name;
-      document.getElementById('status-size').textContent = sizeText;
-      document.getElementById('status-sub').textContent = subText;
-      document.getElementById('status-count').textContent = countText;
-    }
-
-    // =========================================================================
-    // FLOATING LIVE SCREENSHOT INSPECTOR
-    // =========================================================================
-    function showFloatingPreview(file) {
-      if (showInlineThumbs) return;
-      clearTimeout(previewHideTimer);
-
-      const floater = document.getElementById('preview-floater');
-      const titleEl = document.getElementById('preview-title');
-      const frame = document.getElementById('preview-frame');
-      const badge = document.getElementById('preview-badge');
-      const viewport = document.getElementById('preview-viewport');
-
-      const targetUrl = resolvePageUrl(file.name);
-      titleEl.textContent = file.name;
-      floater.classList.add('is-visible');
-
-      const scale = (viewport.clientWidth || 280) / 1280;
-      frame.style.transform = `scale(${scale})`;
-
-      if (frame.dataset.currentSrc !== targetUrl) {
-        badge.classList.remove('is-loaded');
-        badge.textContent = 'Rendering...';
-        frame.dataset.currentSrc = targetUrl;
-        frame.onload = () => badge.classList.add('is-loaded');
-        frame.onerror = () => {
-          badge.textContent = 'Preview unavailable';
-        };
-        frame.src = targetUrl;
+    function writeJsonStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        // Ignore storage quota errors
       }
     }
 
     function hideFloatingPreview() {
+      clearTimeout(previewShowTimer);
       previewHideTimer = setTimeout(() => {
         document.getElementById('preview-floater').classList.remove('is-visible');
       }, 120);
     }
 
     // =========================================================================
-    // RENDER AXIS TICKS & WATERFALL ROWS
+    // FORMATTING & VIEW HELPERS
+    // =========================================================================
+    function formatKB(bytes) {
+      return ((bytes || 0) / 1024).toFixed(1);
+    }
+
+    function formatDate(isoString) {
+      if (!isoString) return '—';
+      return isoString.slice(0, 10);
+    }
+
+    function resolvePageUrl(fileName) {
+      const prefix = DIRECTORY_PATH ? `${DIRECTORY_PATH.replace(/^\/|\/$/g, '')}/` : '';
+      const relativePath = `${prefix}${encodeURIComponent(fileName)}`;
+      const isHostedOnGhPages = window.location.hostname.toLowerCase() === `${OWNER.toLowerCase()}.github.io`;
+      if (isHostedOnGhPages) {
+        return relativePath;
+      }
+      return `https://${OWNER}.github.io/${REPO}/${relativePath}`;
+    }
+
+    function updateStatusBar(name, size, sub, count) {
+      document.getElementById('status-name').textContent = name;
+      document.getElementById('status-size').textContent = size;
+      document.getElementById('status-sub').textContent = sub;
+      document.getElementById('status-count').textContent = count;
+    }
+
+    function showFloatingPreview(file) {
+      if (showInlineThumbs) return;
+      clearTimeout(previewHideTimer);
+      clearTimeout(previewShowTimer);
+
+      const floater = document.getElementById('preview-floater');
+      const titleEl = document.getElementById('preview-title');
+      const viewport = document.getElementById('preview-viewport');
+      const frame = document.getElementById('preview-frame');
+      const badge = document.getElementById('preview-badge');
+
+      const pageUrl = resolvePageUrl(file.name);
+      titleEl.textContent = file.name.replace(/\.html$/i, '');
+
+      const vw = viewport.clientWidth || 286;
+      frame.style.transform = `scale(${vw / 1280})`;
+      floater.classList.add('is-visible');
+
+      if (frame.dataset.currentSrc !== pageUrl) {
+        badge.classList.remove('is-loaded');
+        // Debounce iframe navigation slightly so fast mouse sweeps stay smooth
+        previewShowTimer = setTimeout(() => {
+          frame.dataset.currentSrc = pageUrl;
+          frame.onload = () => badge.classList.add('is-loaded');
+          frame.src = pageUrl;
+        }, 70);
+      } else {
+        badge.classList.add('is-loaded');
+      }
+    }
+
+    function getSortedFiles() {
+      const list = [...cachedFiles];
+      if (sortMode === 'date') {
+        list.sort((a, b) => {
+          const da = a.createdAt ? Date.parse(a.createdAt) : Infinity;
+          const db = b.createdAt ? Date.parse(b.createdAt) : Infinity;
+          if (da !== db) return da - db;
+          return a.name.localeCompare(b.name);
+        });
+      } else {
+        list.sort((a, b) => {
+          if ((a.size || 0) !== (b.size || 0)) return (a.size || 0) - (b.size || 0);
+          return a.name.localeCompare(b.name);
+        });
+      }
+      return list;
+    }
+
+    function refreshView() {
+      const sortBtn = document.getElementById('sort-btn');
+      const subtitle = document.getElementById('sort-subtitle');
+      if (sortMode === 'size') {
+        sortBtn.textContent = 'Sort: Size';
+        subtitle.textContent = '· Lightest → Heaviest';
+      } else {
+        sortBtn.textContent = 'Sort: Date';
+        subtitle.textContent = '· Oldest → Newest';
+      }
+      renderDirectory(getSortedFiles());
+    }
+
+    // =========================================================================
+    // RENDER AXIS TICKS & ORBITAL ROWS
     // =========================================================================
     function renderAxis(maxBytes) {
       const ticksEl = document.getElementById('axis-ticks');
@@ -785,13 +966,13 @@
         const kbVal = formatKB(maxBytes * ratio);
 
         const tick = document.createElement('div');
-        tick.className = 'pb-tick';
+        tick.className = 'oc-tick';
         tick.style.left = pct;
-        tick.innerHTML = `<span class="pb-tick-label" data-ink="dim">${ratio === 0 ? '0' : kbVal + 'K'}</span>`;
+        tick.innerHTML = `<span class="oc-tick-label">${ratio === 0 ? '0' : kbVal + 'K'}</span>`;
         ticksEl.appendChild(tick);
 
         const guide = document.createElement('div');
-        guide.className = 'pb-tick-guide';
+        guide.className = 'oc-tick-guide';
         guide.style.left = pct;
         guidesEl.appendChild(guide);
       });
@@ -810,7 +991,7 @@
         updateStatusBar(
           `${REPO}/${DIRECTORY_PATH || ''}`,
           `${formatKB(totalBytes)} KB`,
-          'Sorted lightest -> heaviest',
+          sortMode === 'size' ? 'Sorted lightest -> heaviest' : 'Sorted oldest -> newest',
           `${files.length} ${files.length === 1 ? 'file' : 'files'}`
         );
       };
@@ -818,25 +999,25 @@
 
       // Root collapsible summary row
       const rootRow = document.createElement('div');
-      rootRow.className = 'pb-row';
+      rootRow.className = 'oc-row';
       rootRow.setAttribute('role', 'listitem');
 
       const rootName = document.createElement('div');
-      rootName.className = 'pb-name';
+      rootName.className = 'oc-name';
 
       const toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
-      toggleBtn.className = 'pb-toggle';
+      toggleBtn.className = 'oc-toggle';
       toggleBtn.setAttribute('aria-expanded', String(isExpanded));
       toggleBtn.setAttribute('aria-label', isExpanded ? 'Collapse directory list' : 'Expand directory list');
-      toggleBtn.innerHTML = `<i class="pb-tri${isExpanded ? '' : ' is-closed'}"></i>`;
+      toggleBtn.innerHTML = `<i class="oc-tri${isExpanded ? '' : ' is-closed'}"></i>`;
       toggleBtn.addEventListener('click', () => {
         isExpanded = !isExpanded;
         renderDirectory(files);
       });
 
       const rootLabel = document.createElement('span');
-      rootLabel.className = 'pb-link';
+      rootLabel.className = 'oc-link';
       rootLabel.setAttribute('data-ink', 'bright');
       rootLabel.textContent = `${REPO}/`;
 
@@ -844,8 +1025,8 @@
       rootName.appendChild(rootLabel);
 
       const rootBar = document.createElement('div');
-      rootBar.className = 'pb-bar';
-      rootBar.innerHTML = `<i class="pb-span-bar"></i>`;
+      rootBar.className = 'oc-bar';
+      rootBar.innerHTML = `<i class="oc-span-bar"></i>`;
 
       rootRow.appendChild(rootName);
       rootRow.appendChild(rootBar);
@@ -856,18 +1037,24 @@
       files.forEach((file) => {
         const pageUrl = resolvePageUrl(file.name);
         const displayName = file.name.replace(/\.html$/i, '');
-        const pct = Math.max(2, ((file.size || 0) / maxBytes) * 100);
+        const pct = Math.max(4, Math.min(62, ((file.size || 0) / maxBytes) * 62));
         const kbLabel = `${formatKB(file.size)} KB`;
+        const dateLabel = formatDate(file.createdAt);
 
         const row = document.createElement('div');
-        row.className = 'pb-row';
+        row.className = 'oc-row';
         if (visitedSet.has(file.name)) {
           row.classList.add('is-visited');
         }
         row.setAttribute('role', 'listitem');
 
         const onInspect = () => {
-          updateStatusBar(file.name, kbLabel, 'Click to open in new tab', `${pct.toFixed(0)}% of largest`);
+          updateStatusBar(
+            file.name,
+            kbLabel,
+            `Created ${dateLabel} · Click to open in new tab`,
+            `${Math.round(((file.size || 0) / maxBytes) * 100)}% of largest`
+          );
           showFloatingPreview(file);
         };
         const onLeave = () => {
@@ -875,120 +1062,243 @@
           hideFloatingPreview();
         };
 
+        const onOpen = () => {
+          visitedSet.add(file.name);
+          row.classList.add('is-visited');
+        };
+
         row.addEventListener('mouseenter', onInspect);
         row.addEventListener('mouseleave', onLeave);
 
         const nameCell = document.createElement('div');
-        nameCell.className = 'pb-name is-child';
+        nameCell.className = 'oc-name is-child';
 
         const inlineThumb = document.createElement('span');
-        inlineThumb.className = 'pb-inline-thumb';
+        inlineThumb.className = 'oc-inline-thumb';
         inlineThumb.setAttribute('aria-hidden', 'true');
         if (showInlineThumbs) {
           const thumbFrame = document.createElement('iframe');
           thumbFrame.src = pageUrl;
+          thumbFrame.title = `Preview of ${displayName}`;
           thumbFrame.loading = 'lazy';
           thumbFrame.sandbox = 'allow-scripts allow-same-origin';
           thumbFrame.tabIndex = -1;
           inlineThumb.appendChild(thumbFrame);
         }
+        nameCell.appendChild(inlineThumb);
 
         const link = document.createElement('a');
-        link.className = 'pb-link';
-        link.setAttribute('data-ink', visitedSet.has(file.name) ? 'bright' : 'norm');
+        link.className = 'oc-link';
         link.href = pageUrl;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.textContent = displayName;
-        link.title = `Open ${file.name} in a new tab (${kbLabel})`;
-
+        link.innerHTML = `<span class="oc-link-text"></span><svg class="oc-ext-arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 10.5L10.5 3.5M5 3.5h5.5V9"/></svg>`;
+        link.querySelector('.oc-link-text').textContent = displayName;
         link.addEventListener('focus', onInspect);
         link.addEventListener('blur', onLeave);
-        link.addEventListener('click', () => {
-          visitedSet.add(file.name);
-          row.classList.add('is-visited');
-          link.setAttribute('data-ink', 'bright');
-        });
+        link.addEventListener('click', onOpen);
 
-        nameCell.appendChild(inlineThumb);
+        const mark = document.createElement('span');
+        mark.className = 'oc-mark';
+        mark.setAttribute('aria-hidden', 'true');
+        mark.innerHTML = `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><circle class="oc-mark-body" cx="15.3" cy="4.7" r="2.5"/></svg>`;
+
         nameCell.appendChild(link);
+        nameCell.appendChild(mark);
 
-        const barCell = document.createElement('div');
-        barCell.className = 'pb-bar';
-
-        const fill = document.createElement('i');
-        fill.className = 'pb-fill';
-        fill.style.width = `${Math.min(pct, 78)}%`;
-
-        const tally = document.createElement('span');
-        tally.className = 'pb-tally';
-        tally.setAttribute('data-ink', 'dim');
-        tally.style.left = `calc(${Math.min(pct, 78)}% + 6px)`;
-        tally.textContent = kbLabel;
-
-        barCell.appendChild(fill);
-        barCell.appendChild(tally);
+        const barLink = document.createElement('a');
+        barLink.className = 'oc-bar oc-bar-link';
+        barLink.href = pageUrl;
+        barLink.target = '_blank';
+        barLink.rel = 'noopener noreferrer';
+        barLink.setAttribute('aria-label', `Open ${displayName} in new tab (${kbLabel}, created ${dateLabel})`);
+        barLink.innerHTML =
+          `<i class="oc-leader" style="width:${pct}%"></i>` +
+          `<i class="oc-node" style="left:${pct}%"></i>` +
+          `<span class="oc-tally" style="left:calc(${pct}% + 10px)">${kbLabel}<span class="oc-date">${dateLabel}</span></span>`;
+        barLink.addEventListener('focus', onInspect);
+        barLink.addEventListener('blur', onLeave);
+        barLink.addEventListener('click', onOpen);
 
         row.appendChild(nameCell);
-        row.appendChild(barCell);
+        row.appendChild(barLink);
         container.appendChild(row);
       });
     }
 
-    // Fetch HTML files from GitHub API and sort lightest -> heaviest
+    // Fetch earliest commit date (creation date) only for files still missing a timestamp
+    async function fetchCreationDates(files) {
+      const prefix = DIRECTORY_PATH ? `${DIRECTORY_PATH.replace(/^\/|\/$/g, '')}/` : '';
+      const dateCache = readJsonStorage(DATES_CACHE_KEY, {});
+      let updated = false;
+
+      for (const file of files) {
+        if (!file.createdAt && dateCache[file.name]) {
+          file.createdAt = dateCache[file.name];
+          updated = true;
+        }
+      }
+      if (updated) refreshView();
+
+      const missing = files.filter((f) => !f.createdAt);
+      if (missing.length === 0) return;
+
+      let rateLimited = false;
+      const CONCURRENCY = 3;
+      let cursor = 0;
+
+      async function worker() {
+        while (cursor < missing.length && !rateLimited) {
+          const file = missing[cursor++];
+          try {
+            const path = encodeURIComponent(`${prefix}${file.name}`);
+            const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/commits?path=${path}&per_page=100`);
+            if (res.status === 403 || res.status === 429) {
+              rateLimited = true;
+              break;
+            }
+            if (!res.ok) continue;
+            const commits = await res.json();
+            if (Array.isArray(commits) && commits.length > 0) {
+              const oldest = commits[commits.length - 1];
+              const date = oldest?.commit?.committer?.date || oldest?.commit?.author?.date || null;
+              if (date) {
+                file.createdAt = date;
+                dateCache[file.name] = date;
+                writeJsonStorage(DATES_CACHE_KEY, dateCache);
+                updated = true;
+              }
+            }
+          } catch {
+            // Keep existing timestamp on network error
+          }
+        }
+      }
+
+      await Promise.all(Array.from({ length: Math.min(CONCURRENCY, missing.length) }, worker));
+      if (updated) refreshView();
+    }
+
+    // Fast primary fetch via jsDelivr CDN (no GitHub API 403 rate limit, includes sizes & timestamps)
+    async function fetchFromJsDelivr() {
+      const cleanDir = DIRECTORY_PATH.replace(/^\/|\/$/g, '');
+      const dirPrefix = cleanDir ? `/${cleanDir}/` : '/';
+      const refs = ['HEAD', 'main', 'master'];
+
+      for (const ref of refs) {
+        try {
+          const res = await fetch(`https://data.jsdelivr.com/v1/packages/gh/${OWNER}/${REPO}@${ref}?structure=flat`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (!data || !Array.isArray(data.files)) continue;
+
+          return data.files
+            .filter((item) => {
+              if (!item.name || !item.name.startsWith(dirPrefix)) return false;
+              const rel = item.name.slice(dirPrefix.length);
+              if (rel.includes('/')) return false; // Stay in target directory only
+              const lower = rel.toLowerCase();
+              return lower.endsWith('.html') && lower !== 'index.html';
+            })
+            .map((item) => ({
+              name: item.name.slice(dirPrefix.length),
+              size: item.size || 0,
+              createdAt: item.time || null
+            }));
+        } catch {
+          // Try next ref
+        }
+      }
+      return null;
+    }
+
+    // Fallback fetch via GitHub Contents API
+    async function fetchFromGitHubApi() {
+      const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${DIRECTORY_PATH}`;
+      const response = await fetch(apiUrl);
+      if (!response.ok) {
+        const resetHeader = response.headers.get('X-RateLimit-Reset');
+        const resetHint = resetHeader
+          ? ` (rate limit resets at ${new Date(Number(resetHeader) * 1000).toLocaleTimeString()})`
+          : '';
+        throw new Error(`GitHub API HTTP ${response.status}${resetHint}`);
+      }
+      const items = await response.json();
+      return items
+        .filter((item) =>
+          item.type === 'file' &&
+          item.name.toLowerCase().endsWith('.html') &&
+          item.name.toLowerCase() !== 'index.html'
+        )
+        .map((item) => ({ name: item.name, size: item.size || 0, createdAt: null }));
+    }
+
+    // Stale-while-revalidate loader: instant render from cache, fast CDN refresh
     async function loadHtmlFiles() {
       const statusEl = document.getElementById('status');
-      const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${DIRECTORY_PATH}`;
+      const saved = readJsonStorage(CACHE_KEY, null);
+      const dateCache = readJsonStorage(DATES_CACHE_KEY, {});
+      let renderedFromCache = false;
 
-      statusEl.classList.remove('pb-hidden');
-      statusEl.textContent = 'Loading directory...';
+      if (saved && Array.isArray(saved.items) && saved.items.length > 0) {
+        cachedFiles = saved.items.map((item) => ({
+          ...item,
+          createdAt: item.createdAt || dateCache[item.name] || null
+        }));
+        statusEl.classList.add('oc-hidden');
+        refreshView();
+        renderedFromCache = true;
+
+        // Skip network fetch if cache is still fresh
+        if (Date.now() - saved.timestamp < CACHE_TTL_MS) {
+          fetchCreationDates(cachedFiles);
+          return;
+        }
+      }
+
+      if (!renderedFromCache) {
+        statusEl.classList.remove('oc-hidden');
+        statusEl.textContent = 'Loading directory...';
+      }
 
       try {
-        const response = await fetch(apiUrl);
-        if (!response.ok) {
-          throw new Error(`GitHub API HTTP ${response.status}`);
+        let items = await fetchFromJsDelivr();
+        if (!items) {
+          items = await fetchFromGitHubApi();
         }
 
-        const items = await response.json();
+        const merged = items.map((item) => ({
+          ...item,
+          createdAt: item.createdAt || dateCache[item.name] || null
+        }));
 
-        cachedFiles = items
-          .filter(item =>
-            item.type === 'file' &&
-            item.name.toLowerCase().endsWith('.html') &&
-            item.name.toLowerCase() !== 'index.html'
-          )
-          .sort((a, b) => (a.size - b.size) || a.name.localeCompare(b.name));
+        const changed = JSON.stringify(merged) !== JSON.stringify(cachedFiles);
+        cachedFiles = merged;
+        writeJsonStorage(CACHE_KEY, { timestamp: Date.now(), items: cachedFiles });
 
         if (cachedFiles.length === 0) {
+          statusEl.classList.remove('oc-hidden');
           statusEl.textContent = 'No HTML files found in this directory.';
           return;
         }
 
-        statusEl.classList.add('pb-hidden');
-        applyFilter();
+        statusEl.classList.add('oc-hidden');
+        if (!renderedFromCache || changed) {
+          refreshView();
+        }
+        fetchCreationDates(cachedFiles);
       } catch (error) {
-        statusEl.textContent = `Error fetching directory: ${error.message}`;
+        if (!renderedFromCache) {
+          statusEl.classList.remove('oc-hidden');
+          statusEl.textContent = `Error fetching directory: ${error.message}`;
+        }
       }
     }
 
-    function applyFilter() {
-      const query = document.getElementById('filter-input').value.trim().toLowerCase();
-      const filtered = query
-        ? cachedFiles.filter(f => f.name.toLowerCase().includes(query))
-        : cachedFiles;
-
-      const statusEl = document.getElementById('status');
-      if (filtered.length === 0 && cachedFiles.length > 0) {
-        document.getElementById('directory-body').innerHTML = '';
-        statusEl.textContent = `No matches for "${query}".`;
-        statusEl.classList.remove('pb-hidden');
-      } else {
-        statusEl.classList.add('pb-hidden');
-        renderDirectory(filtered);
-      }
-    }
-
-    document.getElementById('filter-input').addEventListener('input', applyFilter);
+    document.getElementById('sort-btn').addEventListener('click', () => {
+      sortMode = sortMode === 'size' ? 'date' : 'size';
+      refreshView();
+    });
 
     document.getElementById('thumbs-btn').addEventListener('click', (e) => {
       showInlineThumbs = !showInlineThumbs;
@@ -997,10 +1307,8 @@
       if (showInlineThumbs) {
         document.getElementById('preview-floater').classList.remove('is-visible');
       }
-      applyFilter();
+      refreshView();
     });
-
-    document.getElementById('refresh-btn').addEventListener('click', loadHtmlFiles);
 
     loadHtmlFiles();
   </script>
