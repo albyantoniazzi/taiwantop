@@ -4,20 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TaiwanTop — HTML Index</title>
-  <!-- Load Chakra Petch from Google Fonts -->
+  <!-- Load VT323 from Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
   <style>
     /* ==========================================================================
-       DESIGN TOKENS & HIGH-CONTRAST INSTRUMENT SURFACE
+       DESIGN TOKENS & PHOSPHOR CRT SURFACE
        ========================================================================== */
     :root {
-      --lemon: #f2ea3a;
-      --white: #ffffff;
-      --grey: #8d8d8d;
-      --off: #2b2b2b;
-      --bg: #000000;
+      --ground: #010402;
+      --dim: #2f9a56;
+      --norm: #63e58c;
+      --bright: #b4ffcb;
+      --hover-bg: #0d2417;
+      --focus-bg: #7dffa5;
+      --glow: rgba(70, 255, 130, 0.42);
+      --glow-bar: rgba(70, 255, 130, 0.34);
+      --row: 36px;
+      --name-col: 260px;
     }
 
     *, *::before, *::after {
@@ -27,449 +32,538 @@
     html, body {
       margin: 0;
       padding: 0;
+      min-height: 100%;
+      background: var(--ground);
+      color: var(--norm);
+      font: 400 25.6px/1 "VT323", monospace;
+      font-kerning: none;
+      font-variant-ligatures: none;
+      -webkit-font-smoothing: none;
+    }
+
+    .pb {
+      position: relative;
       min-height: 100vh;
-      background: var(--bg);
-      color: var(--white);
-      font-family: "Chakra Petch", sans-serif;
-      -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+      background: var(--ground);
+      color: var(--norm);
+      padding: 22px 28px 96px;
     }
 
-    .mt-shell {
-      width: 100%;
-      max-width: 720px;
+    /* Fixed CRT scanlines & vignette */
+    .pb::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background:
+        radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.56) 100%),
+        repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0 1px, rgba(0, 0, 0, 0.3) 1px 2px);
+      pointer-events: none;
+    }
+
+    /* Subtle rolling power-supply ripple */
+    .pb::after {
+      content: "";
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 1080px;
+      z-index: 41;
+      background: linear-gradient(
+        to bottom,
+        rgba(120, 255, 160, 0) 0px,
+        rgba(120, 255, 160, 0.03) 150px,
+        rgba(120, 255, 160, 0) 300px,
+        rgba(120, 255, 160, 0) 540px,
+        rgba(120, 255, 160, 0.03) 690px,
+        rgba(120, 255, 160, 0) 840px
+      );
+      pointer-events: none;
+      animation: pb-ripple 5.6s linear infinite;
+    }
+
+    @keyframes pb-ripple {
+      from { transform: translateY(0); }
+      to { transform: translateY(-540px); }
+    }
+
+    @keyframes pb-supply {
+      0%, 100% { opacity: 1; }
+      9% { opacity: 0.972; }
+      21% { opacity: 0.992; }
+      34% { opacity: 0.965; }
+      47% { opacity: 1; }
+      58% { opacity: 0.98; }
+      63% { opacity: 0.958; }
+      76% { opacity: 0.995; }
+      88% { opacity: 0.975; }
+    }
+
+    .pb-shell {
+      position: relative;
+      z-index: 10;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 36px 24px 88px;
+      animation: pb-supply 4.3s linear infinite;
     }
 
-    /* Fixed-width tabular digit styling */
-    .mt-figs span {
-      display: inline-block;
+    /* Phosphor ink helpers */
+    [data-ink="dim"] {
+      color: var(--dim);
+      text-shadow: 0 0 4px rgba(47, 154, 86, 0.35);
     }
-    .mt-figs span[data-digit] {
-      width: 0.6em;
-      text-align: center;
+
+    [data-ink="norm"] {
+      color: var(--norm);
+      text-shadow: 0 0 5px var(--glow);
+    }
+
+    [data-ink="bright"] {
+      color: var(--bright);
+      text-shadow: 0 0 7px rgba(180, 255, 203, 0.55);
     }
 
     /* ==========================================================================
-       TOP METER READOUT (TOTAL DIRECTORY WEIGHT)
+       HEADER & CONTROLS
        ========================================================================== */
-    .mt-main {
-      display: block;
+    .pb-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--dim);
     }
 
-    .mt-top {
+    .pb-title-wrap {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      align-items: baseline;
       gap: 12px;
       flex-wrap: wrap;
     }
 
-    .mt-label {
-      color: var(--grey);
-      font-size: 13px;
-      font-weight: 500;
-      line-height: 18px;
-      letter-spacing: 0.09em;
+    .pb-title {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 400;
+      line-height: 1;
       text-transform: uppercase;
     }
 
-    .mt-read {
+    .pb-subtitle {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .pb-actions {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      min-height: 98px;
-      padding: 8px 0 12px;
-      gap: 16px;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .mt-value {
-      display: flex;
-      align-items: baseline;
-      margin-left: -4px;
-      font-size: clamp(56px, 11vw, 84px);
-      font-weight: 500;
-      line-height: 0.85;
-      letter-spacing: -0.02em;
-      color: var(--white);
-    }
-
-    .mt-value small {
-      margin-left: 10px;
-      color: var(--grey);
-      font-size: 24px;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-    }
-
-    .mt-meta-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 2px;
-      margin-bottom: 4px;
-    }
-
-    .mt-meta-right b {
-      font-size: 28px;
-      font-weight: 500;
-      line-height: 30px;
-      color: var(--white);
-    }
-
-    /* Segmented Lemon Progress Bar */
-    .mt-track {
-      height: 52px;
-      width: 100%;
-      background: repeating-linear-gradient(90deg, var(--off) 0 4px, transparent 4px 8px);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .mt-fill {
-      height: 100%;
-      width: 0%;
-      background: repeating-linear-gradient(90deg, var(--lemon) 0 4px, transparent 4px 8px);
-      transition: width 520ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .mt-scale {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 8px;
-      color: var(--grey);
-      font-size: 12px;
-      font-weight: 500;
-      line-height: 16px;
-      letter-spacing: 0.06em;
-    }
-
-    /* ==========================================================================
-       CONTROLS BAR (FILTER + THUMBS TOGGLE)
-       ========================================================================== */
-    .mt-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 22px;
-    }
-
-    .mt-filter {
-      flex: 1;
-      height: 44px;
-      background: transparent;
-      border: 1px solid var(--off);
+    .pb-filter {
+      width: 190px;
+      height: 32px;
+      padding: 0 8px;
+      border: 2px solid var(--dim);
       border-radius: 0;
-      padding: 0 14px;
-      color: var(--white);
-      font: 500 15px/20px "Chakra Petch", sans-serif;
-      letter-spacing: 0.04em;
+      background: var(--ground);
+      color: var(--bright);
+      font: 400 22px/1 "VT323", monospace;
       outline: none;
-      transition: border-color 120ms ease;
     }
 
-    .mt-filter::placeholder {
-      color: var(--grey);
-      text-transform: uppercase;
-      font-size: 13px;
-      letter-spacing: 0.08em;
+    .pb-filter::placeholder {
+      color: var(--dim);
     }
 
-    .mt-filter:focus-visible {
-      border-color: var(--lemon);
-      outline: 2px solid var(--lemon);
-      outline-offset: 2px;
+    .pb-filter:focus-visible {
+      border-color: var(--bright);
+      box-shadow: 0 0 6px var(--glow-bar);
     }
 
-    .mt-btn {
+    .pb-btn {
       display: inline-flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      height: 44px;
-      padding: 0 16px;
-      border: 1px solid var(--white);
+      justify-content: center;
+      height: 32px;
+      padding: 0 12px;
+      border: 2px solid var(--dim);
       border-radius: 0;
-      background: transparent;
-      color: var(--white);
-      font: 600 14px/20px "Chakra Petch", sans-serif;
-      letter-spacing: 0.09em;
+      background: var(--ground);
+      color: var(--norm);
+      font: 400 22px/1 "VT323", monospace;
       text-transform: uppercase;
       cursor: pointer;
       outline: none;
-      white-space: nowrap;
-      transition: transform 90ms ease-out, background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+      text-shadow: 0 0 5px var(--glow);
+      transition: background-color 100ms ease, color 100ms ease, border-color 100ms ease;
     }
 
-    .mt-btn:hover {
-      border-color: var(--lemon);
-      color: var(--lemon);
+    .pb-btn:hover,
+    .pb-btn[aria-pressed="true"] {
+      background: var(--focus-bg);
+      border-color: var(--focus-bg);
+      color: var(--ground);
+      text-shadow: none;
     }
 
-    .mt-btn:focus-visible {
-      outline: 2px solid var(--lemon);
-      outline-offset: 3px;
-    }
-
-    .mt-btn:active {
-      background: var(--white);
-      color: var(--bg);
-      transform: scale(0.98);
-    }
-
-    .mt-btn[aria-pressed="true"] {
-      background: var(--lemon);
-      border-color: var(--lemon);
-      color: var(--bg);
+    .pb-btn:focus-visible {
+      outline: 2px solid var(--bright);
+      outline-offset: 2px;
     }
 
     /* ==========================================================================
-       FILE LIST ROWS (METER LIST)
+       WATERFALL HEADER, AXIS & ROWS
        ========================================================================== */
-    .mt-rows {
-      margin-top: 18px;
-      border-top: 1px solid var(--off);
+    .pb-grid {
+      position: relative;
+      outline: 0;
     }
 
-    .mt-row {
-      display: flex;
+    .pb-head,
+    .pb-row {
+      display: grid;
+      grid-template-columns: var(--name-col) minmax(0, 1fr);
       align-items: center;
-      min-height: 46px;
-      gap: 16px;
-      border-bottom: 1px solid var(--off);
-      padding: 6px 0;
+    }
+
+    .pb-head {
+      height: 52px;
+      position: relative;
+    }
+
+    .pb-corner {
+      display: flex;
+      align-items: flex-start;
+      height: 52px;
+      padding-left: 4px;
+      line-height: 24px;
+    }
+
+    .pb-time {
+      position: relative;
+      height: 52px;
+    }
+
+    .pb-axis {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .pb-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 0;
+    }
+
+    .pb-tick-label {
+      position: absolute;
+      top: 0;
+      left: 0;
+      line-height: 24px;
+      white-space: nowrap;
+      transform: translateX(-50%);
+      font-size: 22px;
+    }
+
+    .pb-tick-guide {
+      position: absolute;
+      top: 52px;
+      bottom: 0;
+      left: -1px;
+      width: 2px;
+      background: repeating-linear-gradient(to bottom, var(--dim) 0 2px, transparent 2px 4px);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .pb-guides {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--name-col);
+      right: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .pb-row {
+      position: relative;
+      z-index: 1;
+      min-height: var(--row);
+      outline: 0;
       text-decoration: none;
       color: inherit;
-      outline: none;
-      transition: background-color 100ms ease;
     }
 
-    .mt-row:hover {
-      background: #0d0d0d;
+    .pb-row:hover {
+      background: linear-gradient(var(--hover-bg), var(--hover-bg)) 0 2px / 100% calc(100% - 4px) no-repeat;
     }
 
-    .mt-row:hover .mt-name {
-      color: var(--lemon);
+    .pb-row:focus-visible,
+    .pb-row:has(.pb-link:focus-visible),
+    .pb-row:has(.pb-toggle:focus-visible) {
+      background: linear-gradient(var(--focus-bg), var(--focus-bg)) 0 2px / 100% calc(100% - 4px) no-repeat;
     }
 
-    .mt-row:hover .mt-line-fill {
-      background: var(--lemon);
+    .pb-row:focus-visible [data-ink],
+    .pb-row:has(.pb-link:focus-visible) [data-ink],
+    .pb-row:has(.pb-toggle:focus-visible) [data-ink] {
+      color: var(--ground);
+      text-shadow: none;
     }
 
-    .mt-row:focus-visible {
-      outline: 2px solid var(--lemon);
-      outline-offset: -2px;
+    .pb-row:focus-visible .pb-fill,
+    .pb-row:has(.pb-link:focus-visible) .pb-fill,
+    .pb-row:has(.pb-toggle:focus-visible) .pb-fill {
+      background: var(--ground);
+      box-shadow: none;
     }
 
-    .mt-name-wrap {
+    .pb-row:focus-visible .pb-span-bar,
+    .pb-row:has(.pb-toggle:focus-visible) .pb-span-bar {
+      border-inline-color: var(--ground);
+      background: linear-gradient(var(--ground), var(--ground)) center / 100% 2px no-repeat;
+    }
+
+    .pb-row:focus-visible .pb-tri,
+    .pb-row:has(.pb-toggle:focus-visible) .pb-tri {
+      background: var(--ground);
+    }
+
+    .pb-row:focus-visible .pb-tally,
+    .pb-row:has(.pb-link:focus-visible) .pb-tally {
+      background: transparent;
+      color: var(--ground);
+      text-shadow: none;
+    }
+
+    .pb-name {
       display: flex;
       align-items: center;
-      gap: 12px;
-      width: 240px;
-      min-width: 140px;
-      flex-shrink: 0;
-      overflow: hidden;
+      gap: 6px;
+      min-height: var(--row);
+      padding-right: 12px;
+      min-width: 0;
     }
 
-    .mt-name {
-      font-size: 16px;
-      font-weight: 500;
-      line-height: 22px;
-      color: var(--white);
+    .pb-name.is-child {
+      padding-left: 16px;
+    }
+
+    .pb-toggle {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 20px;
+      height: var(--row);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      outline: 0;
+    }
+
+    .pb-tri {
+      display: block;
+      width: 12px;
+      height: 14px;
+      background: var(--norm);
+      clip-path: polygon(0 22%, 100% 22%, 50% 78%);
+    }
+
+    .pb-tri.is-closed {
+      clip-path: polygon(17% 0, 17% 100%, 80% 50%);
+    }
+
+    .pb-link {
+      color: inherit;
+      text-decoration: none;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      transition: color 100ms ease;
+      outline: 0;
+      line-height: var(--row);
     }
 
-    .mt-ext {
-      color: var(--grey);
-      font-size: 13px;
-      flex-shrink: 0;
-      transition: color 100ms ease, transform 120ms ease;
+    .pb-row.is-visited .pb-link {
+      text-decoration: underline 2px;
+      text-underline-offset: 4px;
     }
 
-    .mt-row:hover .mt-ext {
-      color: var(--lemon);
-      transform: translate(2px, -2px);
-    }
-
-    .mt-line {
-      flex: 1;
-      height: 4px;
-      background: var(--off);
+    .pb-bar {
       position: relative;
-      overflow: hidden;
+      height: var(--row);
+      display: flex;
+      align-items: center;
     }
 
-    .mt-line-fill {
-      height: 100%;
-      background: var(--white);
-      transition: width 480ms cubic-bezier(0.22, 1, 0.36, 1), background-color 120ms ease;
+    .pb-fill {
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      left: 0;
+      min-width: 3px;
+      background: var(--norm);
+      box-shadow: 0 0 6px var(--glow-bar);
     }
 
-    .mt-size {
-      width: 90px;
-      color: var(--grey);
-      font-size: 14px;
-      font-weight: 500;
-      line-height: 22px;
-      text-align: right;
+    .pb-span-bar {
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      left: 0;
+      width: 100%;
+      border-inline: 2px solid var(--bright);
+      background: linear-gradient(var(--bright), var(--bright)) center / 100% 2px no-repeat;
+    }
+
+    .pb-tally {
+      position: absolute;
+      top: 0;
+      padding: 0 6px;
+      line-height: var(--row);
       white-space: nowrap;
-      flex-shrink: 0;
+      font-size: 22px;
+      background: var(--ground);
     }
 
-    .mt-size .mt-figs {
-      color: var(--white);
-      font-size: 16px;
+    .pb-row:hover .pb-tally {
+      background: var(--hover-bg);
     }
 
     /* Inline Thumbnails Mode */
-    .mt-inline-thumb {
+    .pb-inline-thumb {
       display: none;
-      width: 96px;
-      height: 60px;
-      border: 1px solid var(--off);
+      width: 80px;
+      height: 50px;
+      border: 2px solid var(--dim);
       position: relative;
       overflow: hidden;
-      background: #fff;
+      background: var(--ground);
       flex-shrink: 0;
+      margin: 4px 0;
     }
 
-    .mt-shell.show-thumbs .mt-inline-thumb {
+    .pb.show-thumbs .pb-inline-thumb {
       display: block;
     }
 
-    .mt-shell.show-thumbs .mt-row {
-      min-height: 76px;
-    }
-
-    .mt-shell.show-thumbs .mt-name-wrap {
-      width: 310px;
-    }
-
-    .mt-inline-thumb iframe {
+    .pb-inline-thumb iframe {
       position: absolute;
       top: 0;
       left: 0;
       width: 1280px;
       height: 800px;
       border: 0;
-      transform: scale(0.075);
+      transform: scale(0.0625);
       transform-origin: 0 0;
       pointer-events: none;
     }
 
-    /* Status & Empty states */
-    .mt-status {
-      padding: 24px 0;
-      color: var(--grey);
-      font-size: 14px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      border-bottom: 1px solid var(--off);
+    .pb-status-msg {
+      padding: 20px 4px;
+      font-size: 24px;
     }
 
-    .mt-hidden {
+    .pb-hidden {
       display: none !important;
     }
 
     /* ==========================================================================
-       BOTTOM ACTION BAR
+       BOTTOM TELEMETRY STATUS BAR
        ========================================================================== */
-    .mt-action-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
-      height: 46px;
-      margin-top: 18px;
-      padding: 0 16px;
-      border: 1px solid var(--white);
-      border-radius: 0;
-      background: none;
-      color: var(--white);
-      font: 600 14px/20px "Chakra Petch", sans-serif;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      cursor: pointer;
-      outline: none;
-      transition: transform 90ms ease-out, background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    .pb-status {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: var(--ground);
+      border-top: 2px solid var(--dim);
+      padding: 10px 28px 12px;
     }
 
-    .mt-action-bar:hover {
-      border-color: var(--lemon);
-      color: var(--lemon);
+    .pb-status-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2px 16px;
+      line-height: 24px;
+      white-space: nowrap;
     }
 
-    .mt-action-bar:focus-visible {
-      outline: 2px solid var(--lemon);
-      outline-offset: 3px;
+    .pb-status-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .mt-action-bar:active {
-      background: var(--white);
-      color: var(--bg);
-      transform: scale(0.98);
+    .pb-status-right {
+      justify-self: end;
     }
 
     /* ==========================================================================
        FLOATING LIVE SCREENSHOT INSPECTOR
        ========================================================================== */
-    .mt-preview-floater {
+    .pb-preview-floater {
       position: fixed;
-      right: 24px;
-      bottom: 24px;
+      right: 28px;
+      bottom: 84px;
       width: 300px;
-      background: #000000;
-      border: 1px solid var(--white);
+      background: var(--ground);
+      border: 2px solid var(--norm);
+      box-shadow: 0 0 12px rgba(70, 255, 130, 0.25);
       padding: 8px;
-      z-index: 40;
+      z-index: 35;
       pointer-events: none;
       opacity: 0;
       transform: translateY(8px);
       transition: opacity 140ms ease, transform 140ms ease;
     }
 
-    .mt-preview-floater.is-visible {
+    .pb-preview-floater.is-visible {
       opacity: 1;
       transform: translateY(0);
     }
 
-    .mt-preview-head {
+    .pb-preview-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      color: var(--grey);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      font-size: 20px;
+      line-height: 1;
       padding-bottom: 6px;
       margin-bottom: 6px;
-      border-bottom: 1px solid var(--off);
+      border-bottom: 2px solid var(--dim);
     }
 
-    .mt-preview-head span:first-child {
-      color: var(--lemon);
+    .pb-preview-head span:first-child {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       max-width: 210px;
     }
 
-    .mt-viewport {
+    .pb-viewport {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 10;
       overflow: hidden;
-      border: 1px solid var(--off);
+      border: 2px solid var(--dim);
       background: #fff;
     }
 
-    .mt-viewport iframe {
+    .pb-viewport iframe {
       position: absolute;
       top: 0;
       left: 0;
@@ -481,22 +575,20 @@
       background: #fff;
     }
 
-    .mt-viewport-badge {
+    .pb-viewport-badge {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      background: rgba(0, 0, 0, 0.85);
-      color: var(--lemon);
+      font-size: 22px;
+      background: rgba(1, 4, 2, 0.92);
+      color: var(--bright);
       pointer-events: none;
       transition: opacity 150ms ease;
     }
 
-    .mt-viewport-badge.is-loaded {
+    .pb-viewport-badge.is-loaded {
       opacity: 0;
     }
 
@@ -504,110 +596,103 @@
        ACCESSIBILITY: REDUCED MOTION & RESPONSIVE ADAPTATIONS
        ========================================================================== */
     @media (prefers-reduced-motion: reduce) {
+      .pb-shell,
+      .pb::after {
+        animation: none !important;
+      }
       *, *::before, *::after {
-        animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
       }
     }
 
-    @media (max-width: 600px) {
-      .mt-shell {
-        padding: 24px 16px 64px;
+    @media (max-width: 680px) {
+      :root {
+        --name-col: 170px;
       }
-      .mt-name-wrap {
-        width: auto;
-        flex: 1;
+      .pb {
+        padding: 16px 14px 96px;
       }
-      .mt-shell.show-thumbs .mt-name-wrap {
-        width: auto;
+      .pb-filter {
+        width: 100%;
       }
-      .mt-line {
-        display: none;
+      .pb-status {
+        padding: 10px 14px;
       }
-      .mt-controls {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .mt-preview-floater {
-        display: none;
+      .pb-inline-thumb,
+      .pb-preview-floater {
+        display: none !important;
       }
     }
   </style>
 </head>
 <body>
-  <main class="mt-shell" id="app-shell">
-    <!-- Top Telemetry Meter Header -->
-    <section class="mt-main" aria-label="Directory size meter">
-      <div class="mt-top">
-        <span class="mt-label">Directory weight</span>
-        <span class="mt-label">albyantoniazzi / taiwantop</span>
-      </div>
-
-      <div class="mt-read">
-        <div class="mt-value" aria-live="polite">
-          <span class="mt-figs" id="total-kb-figs">0.0</span>
-          <small>KB</small>
+  <div class="pb" id="app-shell">
+    <div class="pb-shell">
+      <header class="pb-controls-bar">
+        <div class="pb-title-wrap">
+          <h1 class="pb-title" data-ink="bright">TaiwanTop</h1>
+          <span class="pb-subtitle" data-ink="dim">HTML Index / Lightest &rarr; Heaviest</span>
         </div>
-        <div class="mt-meta-right">
-          <span class="mt-label">Pages</span>
-          <b class="mt-figs" id="total-count-figs">0</b>
+        <div class="pb-actions">
+          <input
+            type="search"
+            id="filter-input"
+            class="pb-filter"
+            placeholder="Filter *.html..."
+            aria-label="Filter HTML files"
+            autocomplete="off"
+          />
+          <button type="button" id="thumbs-btn" class="pb-btn" aria-pressed="false" title="Toggle inline page screenshots">
+            Thumbs
+          </button>
+          <button type="button" id="refresh-btn" class="pb-btn" title="Refresh directory list">
+            Refresh
+          </button>
         </div>
-      </div>
+      </header>
 
-      <div class="mt-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="main-track">
-        <div class="mt-fill" id="main-fill"></div>
-      </div>
+      <main class="pb-grid" role="region" aria-label="TaiwanTop HTML directory waterfall">
+        <div class="pb-head">
+          <div class="pb-corner">
+            <span data-ink="dim" id="header-date">GitHub Pages</span>
+          </div>
+          <div class="pb-time" aria-hidden="true">
+            <div class="pb-axis" id="axis-ticks"></div>
+          </div>
+        </div>
 
-      <div class="mt-scale" id="scale-ticks" aria-hidden="true">
-        <span>0</span>
-        <span>25</span>
-        <span>50</span>
-        <span>75</span>
-        <span>100</span>
-      </div>
-    </section>
+        <div class="pb-guides" id="axis-guides" aria-hidden="true"></div>
 
-    <!-- Filter & View Mode Controls -->
-    <div class="mt-controls">
-      <input
-        type="search"
-        id="filter-input"
-        class="mt-filter"
-        placeholder="Filter *.html..."
-        aria-label="Filter HTML files"
-        autocomplete="off"
-      />
-      <button type="button" id="thumbs-btn" class="mt-btn" aria-pressed="false" title="Toggle inline page screenshots">
-        <span>Thumbs</span>
-      </button>
+        <div id="status" class="pb-status-msg" data-ink="norm" role="status" aria-live="polite">
+          Loading directory...
+        </div>
+
+        <div id="directory-body" role="list"></div>
+      </main>
     </div>
-
-    <!-- Status Indicator -->
-    <div id="status" class="mt-status" role="status" aria-live="polite">
-      Querying repository directory...
-    </div>
-
-    <!-- HTML Files Meter List -->
-    <div id="directory-body" class="mt-rows" role="list"></div>
-
-    <!-- Bottom Refresh Action -->
-    <button type="button" id="refresh-btn" class="mt-action-bar">
-      <span>Refresh directory</span>
-      <span id="refresh-meta">Lightest → Heaviest</span>
-    </button>
 
     <!-- Floating Live Screenshot Inspector -->
-    <aside id="preview-floater" class="mt-preview-floater" aria-hidden="true">
-      <div class="mt-preview-head">
-        <span id="preview-title">Snapshot</span>
-        <span>1280×800</span>
+    <aside id="preview-floater" class="pb-preview-floater" aria-hidden="true">
+      <div class="pb-preview-head">
+        <span id="preview-title" data-ink="bright">Snapshot</span>
+        <span data-ink="dim">1280x800</span>
       </div>
-      <div class="mt-viewport" id="preview-viewport">
+      <div class="pb-viewport" id="preview-viewport">
         <iframe id="preview-frame" title="Page preview" sandbox="allow-scripts allow-same-origin" loading="lazy"></iframe>
-        <div id="preview-badge" class="mt-viewport-badge">Rendering...</div>
+        <div id="preview-badge" class="pb-viewport-badge">Rendering...</div>
       </div>
     </aside>
-  </main>
+
+    <!-- Bottom CRT Status Bar -->
+    <footer class="pb-status" aria-live="polite">
+      <div class="pb-status-inner">
+        <span class="pb-status-name" id="status-name" data-ink="bright">taiwantop/</span>
+        <span class="pb-status-right" id="status-size" data-ink="bright">0.0 KB</span>
+        <span id="status-sub" data-ink="norm">Open links in new tab</span>
+        <span class="pb-status-right" id="status-count" data-ink="norm">0 files</span>
+      </div>
+    </footer>
+  </div>
 
   <script>
     // =========================================================================
@@ -615,33 +700,20 @@
     // =========================================================================
     const OWNER = 'albyantoniazzi';
     const REPO = 'taiwantop';
-    const DIRECTORY_PATH = ''; // Empty for repository root
+    const DIRECTORY_PATH = '';
 
     let cachedFiles = [];
+    let isExpanded = true;
     let showInlineThumbs = false;
     let previewHideTimer = null;
+    const visitedSet = new Set();
 
-    // Wrap each digit in a fixed-width span for stable tabular alignment
-    function setFigures(el, text) {
-      el.innerHTML = '';
-      for (const ch of String(text)) {
-        const span = document.createElement('span');
-        if (/\d/.test(ch)) {
-          span.setAttribute('data-digit', ch);
-        }
-        span.textContent = ch;
-        el.appendChild(span);
-      }
-    }
-
-    // Format bytes to clean KB string
     function formatKB(bytes) {
       if (!bytes || bytes <= 0) return '0.1';
       const kb = bytes / 1024;
       return kb >= 100 ? kb.toFixed(0) : kb.toFixed(1);
     }
 
-    // Resolve live URL for each HTML page
     function resolvePageUrl(fileName) {
       const pathPrefix = DIRECTORY_PATH ? `${DIRECTORY_PATH.replace(/^\/|\/$/g, '')}/` : '';
       const isSameRepoHost =
@@ -653,26 +725,16 @@
       return `https://${OWNER}.github.io/${REPO}/${pathPrefix}${fileName}`;
     }
 
-    // Smoothly ease the main KB readout
-    function animateNumber(target, durationMs = 480) {
-      const el = document.getElementById('total-kb-figs');
-      const startVal = parseFloat(el.textContent) || 0;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || startVal === target) {
-        setFigures(el, target >= 100 ? target.toFixed(0) : target.toFixed(1));
-        return;
-      }
-      const startTime = performance.now();
-      function step(now) {
-        const u = Math.min(1, Math.max(0, (now - startTime) / durationMs));
-        const eased = 1 - (1 - u) * (1 - u);
-        const val = startVal + (target - startVal) * eased;
-        setFigures(el, val >= 100 ? val.toFixed(0) : val.toFixed(1));
-        if (u < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
+    function updateStatusBar(name, sizeText, subText, countText) {
+      document.getElementById('status-name').textContent = name;
+      document.getElementById('status-size').textContent = sizeText;
+      document.getElementById('status-sub').textContent = subText;
+      document.getElementById('status-count').textContent = countText;
     }
 
-    // Floating screenshot preview controller
+    // =========================================================================
+    // FLOATING LIVE SCREENSHOT INSPECTOR
+    // =========================================================================
     function showFloatingPreview(file) {
       if (showInlineThumbs) return;
       clearTimeout(previewHideTimer);
@@ -687,7 +749,7 @@
       titleEl.textContent = file.name;
       floater.classList.add('is-visible');
 
-      const scale = (viewport.clientWidth || 282) / 1280;
+      const scale = (viewport.clientWidth || 280) / 1280;
       frame.style.transform = `scale(${scale})`;
 
       if (frame.dataset.currentSrc !== targetUrl) {
@@ -708,59 +770,119 @@
       }, 120);
     }
 
-    // Render the directory rows sorted from lightest to heaviest
+    // =========================================================================
+    // RENDER AXIS TICKS & WATERFALL ROWS
+    // =========================================================================
+    function renderAxis(maxBytes) {
+      const ticksEl = document.getElementById('axis-ticks');
+      const guidesEl = document.getElementById('axis-guides');
+      ticksEl.innerHTML = '';
+      guidesEl.innerHTML = '';
+
+      const stops = [0, 0.33, 0.66, 1];
+      stops.forEach((ratio) => {
+        const pct = `${ratio * 100}%`;
+        const kbVal = formatKB(maxBytes * ratio);
+
+        const tick = document.createElement('div');
+        tick.className = 'pb-tick';
+        tick.style.left = pct;
+        tick.innerHTML = `<span class="pb-tick-label" data-ink="dim">${ratio === 0 ? '0' : kbVal + 'K'}</span>`;
+        ticksEl.appendChild(tick);
+
+        const guide = document.createElement('div');
+        guide.className = 'pb-tick-guide';
+        guide.style.left = pct;
+        guidesEl.appendChild(guide);
+      });
+    }
+
     function renderDirectory(files) {
       const container = document.getElementById('directory-body');
-      const fillEl = document.getElementById('main-fill');
-      const trackEl = document.getElementById('main-track');
-      const countEl = document.getElementById('total-count-figs');
-      const ticksEl = document.getElementById('scale-ticks');
-
       container.innerHTML = '';
 
       const totalBytes = files.reduce((acc, f) => acc + (f.size || 0), 0);
-      const totalKB = totalBytes / 1024;
-      const maxFileBytes = Math.max(...files.map(f => f.size || 1024), 1024);
-      const capacityKB = Math.max(100, Math.ceil(totalKB / 50) * 50);
+      const maxBytes = files.reduce((m, f) => Math.max(m, f.size || 0), 1024);
 
-      animateNumber(totalKB, 520);
-      setFigures(countEl, String(files.length));
+      renderAxis(maxBytes);
 
-      const pct = Math.min(100, Math.max(0, (totalKB / capacityKB) * 100));
-      trackEl.setAttribute('aria-valuenow', String(Math.round(pct)));
-      requestAnimationFrame(() => {
-        fillEl.style.width = `${pct}%`;
+      const defaultSummary = () => {
+        updateStatusBar(
+          `${REPO}/${DIRECTORY_PATH || ''}`,
+          `${formatKB(totalBytes)} KB`,
+          'Sorted lightest -> heaviest',
+          `${files.length} ${files.length === 1 ? 'file' : 'files'}`
+        );
+      };
+      defaultSummary();
+
+      // Root collapsible summary row
+      const rootRow = document.createElement('div');
+      rootRow.className = 'pb-row';
+      rootRow.setAttribute('role', 'listitem');
+
+      const rootName = document.createElement('div');
+      rootName.className = 'pb-name';
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'pb-toggle';
+      toggleBtn.setAttribute('aria-expanded', String(isExpanded));
+      toggleBtn.setAttribute('aria-label', isExpanded ? 'Collapse directory list' : 'Expand directory list');
+      toggleBtn.innerHTML = `<i class="pb-tri${isExpanded ? '' : ' is-closed'}"></i>`;
+      toggleBtn.addEventListener('click', () => {
+        isExpanded = !isExpanded;
+        renderDirectory(files);
       });
 
-      ticksEl.innerHTML = `
-        <span>0</span>
-        <span>${Math.round(capacityKB * 0.25)}</span>
-        <span>${Math.round(capacityKB * 0.5)}</span>
-        <span>${Math.round(capacityKB * 0.75)}</span>
-        <span>${capacityKB}</span>
-      `;
+      const rootLabel = document.createElement('span');
+      rootLabel.className = 'pb-link';
+      rootLabel.setAttribute('data-ink', 'bright');
+      rootLabel.textContent = `${REPO}/`;
+
+      rootName.appendChild(toggleBtn);
+      rootName.appendChild(rootLabel);
+
+      const rootBar = document.createElement('div');
+      rootBar.className = 'pb-bar';
+      rootBar.innerHTML = `<i class="pb-span-bar"></i>`;
+
+      rootRow.appendChild(rootName);
+      rootRow.appendChild(rootBar);
+      container.appendChild(rootRow);
+
+      if (!isExpanded) return;
 
       files.forEach((file) => {
         const pageUrl = resolvePageUrl(file.name);
-        const row = document.createElement('a');
-        row.className = 'mt-row';
-        row.href = pageUrl;
-        row.target = '_blank';
-        row.rel = 'noopener noreferrer';
+        const displayName = file.name.replace(/\.html$/i, '');
+        const pct = Math.max(2, ((file.size || 0) / maxBytes) * 100);
+        const kbLabel = `${formatKB(file.size)} KB`;
+
+        const row = document.createElement('div');
+        row.className = 'pb-row';
+        if (visitedSet.has(file.name)) {
+          row.classList.add('is-visited');
+        }
         row.setAttribute('role', 'listitem');
-        row.title = `Open ${file.name} in a new tab (${formatKB(file.size)} KB)`;
 
-        row.addEventListener('mouseenter', () => showFloatingPreview(file));
-        row.addEventListener('mouseleave', hideFloatingPreview);
-        row.addEventListener('focus', () => showFloatingPreview(file));
-        row.addEventListener('blur', hideFloatingPreview);
+        const onInspect = () => {
+          updateStatusBar(file.name, kbLabel, 'Click to open in new tab', `${pct.toFixed(0)}% of largest`);
+          showFloatingPreview(file);
+        };
+        const onLeave = () => {
+          defaultSummary();
+          hideFloatingPreview();
+        };
 
-        // Name + optional inline screenshot thumbnail
-        const nameWrap = document.createElement('div');
-        nameWrap.className = 'mt-name-wrap';
+        row.addEventListener('mouseenter', onInspect);
+        row.addEventListener('mouseleave', onLeave);
+
+        const nameCell = document.createElement('div');
+        nameCell.className = 'pb-name is-child';
 
         const inlineThumb = document.createElement('span');
-        inlineThumb.className = 'mt-inline-thumb';
+        inlineThumb.className = 'pb-inline-thumb';
         inlineThumb.setAttribute('aria-hidden', 'true');
         if (showInlineThumbs) {
           const thumbFrame = document.createElement('iframe');
@@ -771,53 +893,55 @@
           inlineThumb.appendChild(thumbFrame);
         }
 
-        const nameSpan = document.createElement('span');
-        nameSpan.className = 'mt-name';
-        nameSpan.textContent = file.name;
+        const link = document.createElement('a');
+        link.className = 'pb-link';
+        link.setAttribute('data-ink', visitedSet.has(file.name) ? 'bright' : 'norm');
+        link.href = pageUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = displayName;
+        link.title = `Open ${file.name} in a new tab (${kbLabel})`;
 
-        const extArrow = document.createElement('span');
-        extArrow.className = 'mt-ext';
-        extArrow.setAttribute('aria-hidden', 'true');
-        extArrow.textContent = '↗';
+        link.addEventListener('focus', onInspect);
+        link.addEventListener('blur', onLeave);
+        link.addEventListener('click', () => {
+          visitedSet.add(file.name);
+          row.classList.add('is-visited');
+          link.setAttribute('data-ink', 'bright');
+        });
 
-        nameWrap.appendChild(inlineThumb);
-        nameWrap.appendChild(nameSpan);
-        nameWrap.appendChild(extArrow);
+        nameCell.appendChild(inlineThumb);
+        nameCell.appendChild(link);
 
-        // Proportional slim white meter bar
-        const line = document.createElement('div');
-        line.className = 'mt-line';
-        const lineFill = document.createElement('div');
-        lineFill.className = 'mt-line-fill';
-        const ratio = Math.min(100, Math.max(2, ((file.size || 1024) / maxFileBytes) * 100));
-        lineFill.style.width = `${ratio}%`;
-        line.appendChild(lineFill);
+        const barCell = document.createElement('div');
+        barCell.className = 'pb-bar';
 
-        // Right-aligned tabular KB size
-        const sizeEl = document.createElement('div');
-        sizeEl.className = 'mt-size';
-        const figs = document.createElement('span');
-        figs.className = 'mt-figs';
-        setFigures(figs, formatKB(file.size));
-        sizeEl.appendChild(figs);
-        sizeEl.appendChild(document.createTextNode(' KB'));
+        const fill = document.createElement('i');
+        fill.className = 'pb-fill';
+        fill.style.width = `${Math.min(pct, 78)}%`;
 
-        row.appendChild(nameWrap);
-        row.appendChild(line);
-        row.appendChild(sizeEl);
+        const tally = document.createElement('span');
+        tally.className = 'pb-tally';
+        tally.setAttribute('data-ink', 'dim');
+        tally.style.left = `calc(${Math.min(pct, 78)}% + 6px)`;
+        tally.textContent = kbLabel;
+
+        barCell.appendChild(fill);
+        barCell.appendChild(tally);
+
+        row.appendChild(nameCell);
+        row.appendChild(barCell);
         container.appendChild(row);
       });
     }
 
-    // Fetch HTML files from GitHub API and sort lightest → heaviest
+    // Fetch HTML files from GitHub API and sort lightest -> heaviest
     async function loadHtmlFiles() {
       const statusEl = document.getElementById('status');
-      const refreshMeta = document.getElementById('refresh-meta');
       const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${DIRECTORY_PATH}`;
 
-      statusEl.classList.remove('mt-hidden');
-      statusEl.textContent = 'Querying repository directory...';
-      refreshMeta.textContent = 'Syncing...';
+      statusEl.classList.remove('pb-hidden');
+      statusEl.textContent = 'Loading directory...';
 
       try {
         const response = await fetch(apiUrl);
@@ -837,16 +961,13 @@
 
         if (cachedFiles.length === 0) {
           statusEl.textContent = 'No HTML files found in this directory.';
-          refreshMeta.textContent = '0 files';
           return;
         }
 
-        statusEl.classList.add('mt-hidden');
-        refreshMeta.textContent = 'Lightest → Heaviest';
+        statusEl.classList.add('pb-hidden');
         applyFilter();
       } catch (error) {
         statusEl.textContent = `Error fetching directory: ${error.message}`;
-        refreshMeta.textContent = 'Retry';
       }
     }
 
@@ -860,9 +981,9 @@
       if (filtered.length === 0 && cachedFiles.length > 0) {
         document.getElementById('directory-body').innerHTML = '';
         statusEl.textContent = `No matches for "${query}".`;
-        statusEl.classList.remove('mt-hidden');
+        statusEl.classList.remove('pb-hidden');
       } else {
-        statusEl.classList.add('mt-hidden');
+        statusEl.classList.add('pb-hidden');
         renderDirectory(filtered);
       }
     }
