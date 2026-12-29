@@ -694,6 +694,20 @@
       animation: gooseLegRight 0.16s steps(1, end) infinite;
     }
 
+    /* Continuous walking animation for the goose/duck icon in the About modal */
+    .about-goose-animated .goose-body,
+    .about-goose-animated .goose-beak {
+      animation: gooseBodyBob 0.24s steps(1, end) infinite;
+    }
+
+    .about-goose-animated .goose-leg-left {
+      animation: gooseLegLeft 0.24s steps(1, end) infinite;
+    }
+
+    .about-goose-animated .goose-leg-right {
+      animation: gooseLegRight 0.24s steps(1, end) infinite;
+    }
+
     /* Dino / Goose Runner Canvas */
     #dino-canvas {
       display: block;
@@ -729,23 +743,28 @@
       <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 lg:grid lg:grid-cols-[1fr_minmax(260px,420px)_1fr] lg:items-center lg:gap-4">
         <!-- Brand Logo & Title -->
         <div class="flex items-center gap-2 sm:gap-3 justify-self-start min-w-0 shrink-0">
-          <button
-            id="brand-reset-btn"
-            type="button"
-            class="flex items-center gap-2.5 sm:gap-3 text-left group focus:outline-none min-w-0"
-            title="Reset all filters and return to P100 index"
-          >
-            <div class="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
+          <div class="flex items-center gap-2.5 sm:gap-3 text-left min-w-0">
+            <button
+              id="brand-reset-btn"
+              type="button"
+              class="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center shrink-0 focus:outline-none cursor-pointer"
+              title="Reset all filters and return to P100 index"
+              aria-label="Reset all filters and return to P100 index"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="w-full h-full block overflow-visible" aria-hidden="true">
                 <path class="goose-body" style="fill: var(--tt-fg);" d="M120 0L165 0L165 45L150 45L150 180L135 180L135 195L30 195L30 180L15 180L15 135L0 135L0 120L45 120L45 135L120 135L120 0ZM150 15L135 15L135 30L150 30L150 15Z"/>
                 <path class="goose-beak" style="fill: var(--tt-y);" d="M165 15L210 15L210 30L195 30L195 45L165 45L165 15Z"/>
                 <path class="goose-leg-left" style="fill: var(--tt-r);" d="M75 240L45 240L45 195L60 195L60 225L75 225L75 240Z"/>
                 <path class="goose-leg-right" style="fill: var(--tt-g);" d="M135 240L105 240L105 195L120 195L120 225L135 225L135 240Z"/>
               </svg>
-            </div>
-            <div class="min-w-0">
+            </button>
+            <div class="flex flex-col items-start min-w-0">
               <div class="flex items-center gap-2 flex-nowrap">
-                <h1 class="font-teletext text-2xl sm:text-3xl leading-none tracking-wide uppercase whitespace-nowrap" style="color: var(--tt-y);">
+                <h1
+                  class="font-teletext text-2xl sm:text-3xl leading-none tracking-wide uppercase whitespace-nowrap cursor-pointer"
+                  style="color: var(--tt-y);"
+                  onclick="document.getElementById('brand-reset-btn').click()"
+                >
                   TAIWAN TOP
                 </h1>
                 <span
@@ -756,23 +775,19 @@
                   LOAD…
                 </span>
               </div>
-              <p class="font-teletext text-base sm:text-lg leading-none mt-0.5 truncate" style="color: var(--tt-c);">
-                CURATED BY
-                <a
-                  href="https://www.instagram.com/alby.food/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="underline decoration-dotted underline-offset-2 hover:opacity-80"
-                  style="color: var(--tt-g);"
-                  onclick="event.stopPropagation()"
-                >@ALBY.FOOD</a>
-              </p>
+              <button
+                id="about-open-btn"
+                type="button"
+                class="block bg-transparent border-0 p-0 mt-1 font-teletext text-base sm:text-lg leading-none uppercase underline decoration-dotted underline-offset-2 cursor-pointer hover:opacity-80 whitespace-nowrap"
+                style="color: var(--tt-g);"
+                title="About this curated directory"
+              >CURATED BY ALBY ANTONIAZZI</button>
             </div>
-          </button>
+          </div>
         </div>
 
-        <!-- Teletext FIND> Prompt Input & Autocomplete Container -->
-        <div class="relative w-[92%] mx-auto sm:w-full sm:flex-1 sm:max-w-[235px] md:max-w-[305px] lg:max-w-none order-3 sm:order-2 lg:justify-self-center min-w-0">
+        <!-- Centered Teletext FIND> Command Search Bar -->
+        <div class="relative w-full order-3 sm:order-2 sm:flex-1 sm:max-w-md lg:max-w-none lg:w-full justify-self-center">
           <div class="tt-command-row">
             <span class="tt-prompt-prefix" aria-hidden="true">FIND&gt;</span>
             <input
@@ -780,32 +795,36 @@
               type="text"
               autocomplete="off"
               spellcheck="false"
-              placeholder="PLACE, FOOD OR CITY"
-              aria-label="Find a curated Taiwan place, food or city"
-              aria-autocomplete="list"
-              aria-controls="autocomplete-list"
+              placeholder="CITY, SPOT, OR DISH…"
+              aria-label="Find a place, city, or dish"
               aria-expanded="false"
+              aria-controls="autocomplete-list"
+              aria-autocomplete="list"
+              role="combobox"
               class="tt-command-input"
             />
             <button
               id="clear-search-btn"
               type="button"
-              aria-label="Clear search query"
-              class="hidden ml-1 w-7 h-7 flex items-center justify-center shrink-0 hover:opacity-80"
-              style="color: var(--tt-y);"
+              class="hidden text-[#ffff2a] hover:text-white cursor-pointer shrink-0 p-0.5 leading-none"
+              aria-label="Clear search"
+              title="Clear search"
             >
-              <span class="material-symbols-outlined text-lg">close</span>
+              <span class="material-symbols-outlined text-xl">close</span>
             </button>
           </div>
 
-          <!-- Autocomplete Suggestions Dropdown -->
+          <!-- Autocomplete Index Dropdown -->
           <div
             id="autocomplete-dropdown"
-            class="tt-autocomplete-menu hidden absolute left-0 right-0 w-full mt-1.5 z-50"
-            role="listbox"
-            aria-label="Teletext page index suggestions"
+            class="hidden absolute left-0 right-0 top-full mt-1.5 z-50 tt-autocomplete-menu"
           >
-            <ul id="autocomplete-list" class="py-1 max-h-80 overflow-y-auto"></ul>
+            <ul
+              id="autocomplete-list"
+              role="listbox"
+              aria-label="Search suggestions"
+              class="m-0 p-0 list-none max-h-[60vh] overflow-y-auto"
+            ></ul>
           </div>
         </div>
 
@@ -1048,6 +1067,92 @@
   </div>
 
   <!-- ========================================================================
+       TELETEXT SUBPAGE: ABOUT / CURATOR MODAL
+       ======================================================================== -->
+  <div
+    id="about-modal"
+    class="tt-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="about-modal-title"
+    aria-hidden="true"
+  >
+    <div class="tt-modal-dialog !max-w-lg">
+      <!-- Top Modal Broadcast Strip -->
+      <div
+        class="flex items-center justify-between px-4 sm:px-6 py-2.5 border-b-2 shrink-0"
+        style="background-color: var(--tt-b); border-color: var(--tt-c); color: #ffffff;"
+      >
+        <span class="font-teletext text-xl leading-none" style="color: var(--tt-y);">
+          P900 · ABOUT
+        </span>
+        <button id="about-close-btn" type="button" class="tt-icon-btn !w-9 !h-9" aria-label="Close about modal" title="Close (Escape)">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <!-- Modal Content -->
+      <div class="p-5 sm:p-7 flex flex-col gap-5">
+        <div>
+          <h2 id="about-modal-title" class="font-teletext text-3xl sm:text-4xl leading-none uppercase mb-4" style="color: var(--tt-y);">
+            Curated by Alby Antoniazzi.
+          </h2>
+          <p class="font-body-mono text-xs sm:text-sm leading-relaxed mb-4" style="color: var(--tt-fg);">
+            Every place is personally tested and selected by the author, all photos are also shot by me and archived on my
+            <a
+              href="https://www.flickr.com/photos/smoy/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline underline-offset-4 hover:opacity-80"
+              style="color: var(--tt-c);"
+            >Flickr</a>.
+          </p>
+          <p class="font-body-mono text-xs sm:text-sm leading-relaxed" style="color: var(--tt-fg);">
+            Follow along on<br />
+            X
+            <a
+              href="https://x.com/albyantoniazzi"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline underline-offset-4 hover:opacity-80"
+              style="color: var(--tt-c);"
+            >@albyantoniazzi</a>
+            and<br />
+            IG
+            <a
+              href="https://www.instagram.com/albyantoniazzi/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline underline-offset-4 hover:opacity-80"
+              style="color: var(--tt-c);"
+            >@albyantoniazzi</a>
+            &amp;
+            <a
+              href="https://www.instagram.com/alby.food/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline underline-offset-4 hover:opacity-80"
+              style="color: var(--tt-c);"
+            >@alby.food</a>
+          </p>
+        </div>
+
+        <!-- Animated Goose / Duck Logo -->
+        <div class="pt-4 border-t-2 flex justify-center" style="border-color: var(--tt-border-subtle);">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 about-goose-animated" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="w-full h-full block overflow-visible">
+              <path class="goose-body" style="fill: var(--tt-fg);" d="M120 0L165 0L165 45L150 45L150 180L135 180L135 195L30 195L30 180L15 180L15 135L0 135L0 120L45 120L45 135L120 135L120 0ZM150 15L135 15L135 30L150 30L150 15Z"/>
+              <path class="goose-beak" style="fill: var(--tt-y);" d="M165 15L210 15L210 30L195 30L195 45L165 45L165 15Z"/>
+              <path class="goose-leg-left" style="fill: var(--tt-r);" d="M75 240L45 240L45 195L60 195L60 225L75 225L75 240Z"/>
+              <path class="goose-leg-right" style="fill: var(--tt-g);" d="M135 240L105 240L105 195L120 195L120 225L135 225L135 240Z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
        TELETEXT TICKER SNACKBAR
        ======================================================================== -->
   <div id="snackbar" class="tt-snackbar" role="status" aria-live="polite">
@@ -1158,6 +1263,9 @@
         modalCategories: document.getElementById('modal-categories'),
         modalDescription: document.getElementById('modal-description'),
         modalMapsLink: document.getElementById('modal-maps-link'),
+        aboutOpenBtn: document.getElementById('about-open-btn'),
+        aboutModal: document.getElementById('about-modal'),
+        aboutCloseBtn: document.getElementById('about-close-btn'),
         snackbar: document.getElementById('snackbar'),
         snackbarText: document.getElementById('snackbar-text')
       };
@@ -2302,6 +2410,21 @@
         updateUrlState(null);
       }
 
+      function openAboutModal() {
+        if (!els.aboutModal) return;
+        if (activeModalIndex !== -1) closeModal();
+        els.aboutModal.classList.add('open');
+        els.aboutModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeAboutModal() {
+        if (!els.aboutModal) return;
+        els.aboutModal.classList.remove('open');
+        els.aboutModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+
       function navigateModal(delta) {
         if (activeModalIndex === -1 || visiblePlaces.length <= 1) return;
         const nextIdx =
@@ -2929,10 +3052,34 @@
           }
         });
 
+        // About modal controls
+        if (els.aboutOpenBtn) {
+          els.aboutOpenBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openAboutModal();
+          });
+        }
+        if (els.aboutCloseBtn) {
+          els.aboutCloseBtn.addEventListener('click', closeAboutModal);
+        }
+        if (els.aboutModal) {
+          els.aboutModal.addEventListener('click', (e) => {
+            if (e.target === els.aboutModal) {
+              closeAboutModal();
+            }
+          });
+        }
+
         document.addEventListener('keydown', (e) => {
           if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key === '8' || e.code === 'Digit8')) {
             e.preventDefault();
             triggerFeelingLucky();
+            return;
+          }
+
+          if (els.aboutModal && els.aboutModal.classList.contains('open')) {
+            if (e.key === 'Escape') closeAboutModal();
             return;
           }
 
